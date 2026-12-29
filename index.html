@@ -14,10 +14,35 @@
 dialog .row{flex-wrap:wrap}
 }
 @media(max-width:480px){#stock img{width:21px;height:21px}#stock b{font-size:12px}#stock{overflow:auto;justify-content:space-between}header strong{font-size:17px}header button{padding:7px}}
+
+#bag{width:52px;height:52px;padding:4px;border-color:#806845;background:#293b3e}
+#bag:hover{background:#465150}
+#modal{width:min(680px,94vw);max-height:92dvh;overflow:auto;padding:22px;background:#102936;border:1px solid #506a74}
+#modal img,#bag img{image-rendering:pixelated}
+.bagLayout{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+#meters{display:flex;gap:12px;margin:15px 0 20px;padding:12px 0;border-block:1px solid #36525e}
+#meters>div{flex:1}#meters .track{margin-top:6px;height:6px}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+#slots>*{position:relative;aspect-ratio:1;background:#10232f;border:1px solid #35515e;border-radius:9px;min-width:0;padding:0}
+#slots button{background:#204151}
+#slots button:hover,#slots .chosen{background:#3c514c;border-color:#ffd078;box-shadow:inset 0 0 0 1px #ffd078}
+#slots img{width:72%;height:auto;margin-bottom:9%}
+#slots b{position:absolute;bottom:2px;right:6px;font-size:13px;text-shadow:1px 2px 2px #000}
+#detail{border-radius:12px;border:1px solid #355463;background:#193644;padding:16px;min-height:294px}
+#detail img{display:block;margin:0 auto 12px}
+#detail h2{margin:4px 0}#detail button{margin-top:10px;width:100%}
+#detail button:disabled{opacity:.55;cursor:default}
+#detail .effects{display:flex;flex-wrap:wrap;gap:7px;font-weight:bold;font-size:13px;margin:8px 0}
+#detail .loss{color:#ff9588}
+@media(max-width:760px){header{height:60px}main{height:calc(100dvh - 60px)}#bag{width:44px;height:44px}#modal{padding:14px}.bagLayout{grid-template-columns:1fr;gap:12px}#slots{grid-template-columns:repeat(5,1fr);gap:5px}#detail{min-height:0;padding:12px}#detail img{float:left;width:58px;height:58px;margin:0 12px 4px 0}#detail .effects{clear:both}#meters{margin:8px 0 12px}#slots b{font-size:11px}}
 </style>
-<header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div id="stock"></div><div class="row"><span id="save"></span><b id="time"></b><button onclick="pauseGame()" title="일시정지">❚❚</button><button onclick="pauseGame(true)">?</button></div></header>
+<header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button></header>
 <main><section><canvas id="sea"></canvas><div id="bars" class="bars panel"></div><div class="panel row" id="location"></div><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div></aside></main>
-<dialog id="modal"><h2 id="title"></h2><p>WASD 또는 화면 방향 버튼을 누르면 한 칸씩 걷고, 길게 누르면 계속 이동합니다. 짧게 클릭하면 이동하고 좌클릭 드래그로 지도를 둘러봅니다. 마우스 휠로 지도를 확대하거나 축소합니다. C 키로 캐릭터를 다시 찾습니다. 자원을 클릭하면 상하좌우 인접 칸에서 4~9초 동안 채집합니다. 이동하거나 Esc를 누르면 작업이 취소됩니다. 작은 돌, 열매 덤불, 난파선 파편은 지나갈 수 있고 직접 클릭하면 채집합니다. 큰 바위는 통과할 수 없습니다. 시야는 반경 5칸이며 야자수가 가립니다. 야자수는 옆 칸에서 벱니다. 어두운 칸은 마지막으로 본 모습입니다. 한 번 탐험한 칸은 어두워져도 다시 갈 수 있습니다. 이동 5칸마다 허기 1, 수분 2가 줄어듭니다. 대기와 채집은 이동에 포함되지 않습니다. 바닷가의 파편은 조류를 타고 다시 밀려옵니다.</p><p>1 음식 · 2 물 · 3 낚시 · Esc 배치 취소<br>야자수는 열매를, 덤불은 식량과 수분을 줍니다. 해변에서 낚시하고 증류기로 물을 만드세요. 쓰러지면 비축 자원의 10%를 잃습니다.</p><p>건설을 선택한 뒤 빈 땅을 클릭하세요. 완성된 시설은 Shift를 누른 채 클릭해 이전할 수 있습니다. 봉화와 오두막을 갖추면 주민을 구조할 수 있습니다.</p><p>이 브라우저에 자동 저장됩니다. 창을 떠나면 시간이 멈춥니다.</p><div class="row"><button id="sound" onclick="toggleSound()"></button><button onclick="backup()">저장 파일 받기</button><button onclick="document.querySelector('input').click()">불러오기</button><input hidden type="file" accept=".json" onchange="restore(this)"></div><br><button class="ready" style="width:100%" onclick="modal.close()">계속하기</button></dialog>
+<dialog id="modal" aria-labelledby="bagTitle">
+<div class="row between"><strong id="bagTitle">배낭</strong><button aria-label="닫기" onclick="modal.close()">✕</button></div>
+<div id="meters"></div>
+<div class="bagLayout"><div><div class="row between"><b>소지품</b><small id="summary"></small></div><div id="slots"></div></div><div id="detail"></div></div>
+</dialog></dialog>
 <script>
 const $=id=>document.getElementById(id), sea=$('sea'),ctx=sea.getContext('2d'),modal=$('modal')
 const resources=['파편','목재','돌','식량','물','주화'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v2'
@@ -96,6 +121,41 @@ function workHands(p,shirt){
 }
 function art(k,swing=0,dx=0,dy=0,job=null){
 let d='#352b32',w='#fff5d0',b='#824529',y='#ffbf49',g='#247353'
+if(k==='bag'){
+ box(7,1,6,5,'#f7c173');box(8,2,4,3,d)
+ box(1,9,18,8,'#754530');box(2,10,16,5,'#db8845')
+ box(3,4,14,15,'#482f24');box(4,4,12,14,'#ac5e32')
+ box(4,4,12,6,'#f6b453');box(5,4,10,2,'#ffe094')
+ box(6,7,2,5,b);box(12,7,2,5,b);box(6,9,2,2,w);box(12,9,2,2,w)
+ box(6,13,8,4,'#713e2c');box(6,13,8,2,'#e99845');box(9,14,2,2,y)
+}
+if(k==='ration'){
+ box(2,5,16,12,d);box(3,6,14,10,'#bf743a');box(4,6,12,8,'#edb966')
+ box(3,9,14,3,'#a83d2e');box(8,5,4,11,w);box(9,9,2,3,'#e17449')
+}
+if(k==='coconut'){
+ poly('#553421',1,10,5,4,14,3,19,8,17,15,12,18,5,17)
+ poly('#aa6336',2,10,7,5,17,8,16,14,10,17,5,16)
+ poly('#e6a75f',4,11,6,16,8,16,7,10)
+ for(const [r,c] of [[8,'#79462a'],[7,'#fff4ce'],[4,'#afdfda']]){
+ pen.fillStyle=c;pen.beginPath();pen.ellipse(10,8,r,r*.56,-.2,0,7);pen.fill()}
+ box(8,7,3,1,'#fffdf2')
+}
+if(k==='berries'){
+ for(const [x,t] of [[4,8],[10,6],[8,12]]){
+ box(x,t,6,6,'#922e35');box(x,t,5,5,'#f55840');box(x+1,t+1,2,2,'#ffe4a9')
+ poly('#76b944',x+3,t,x,t-3,x+3,t-2,x+6,t-3)}
+}
+if(k==='grilled'){
+ poly('#693a26',1,5,6,9,11,5,17,6,20,11,14,16,8,15,6,13,1,16)
+ poly('#e69749',2,7,6,9,13,6,17,8,18,11,12,14,6,11,2,14)
+ for(const x of [8,11,14])poly('#843e23',x,8,x+1,8,x-1,13,x-2,13)
+ box(16,9,1,1,d);box(8,3,1,2,w);box(12,1,1,3,w)
+}
+if(k==='crop'){
+ box(9,4,2,10,g);for(let i=0;i<4;i++){box(5,3+i*3,4,3,y);box(11,2+i*3,4,3,'#f7db70')}
+ poly('#8db64b',10,19,3,11,8,13,10,16,17,9,15,15)
+}
 if(k==='logo'){for(let i=0;i<14;i++){let a=Math.round(Math.sqrt(49-(i-7)**2));box(10-a,i+1,2*a,1,i<7?'#ffda70':'#ff9560')}box(0,12,20,8,'#102431');for(let i=0;i<3;i++)box(1+i*2,12+i*3,18-i*4,2,'#54d9cc');box(9,5,1,8,d);poly(w,8,6,8,11,3,11);poly(w,11,3,11,11,16,11)}
 if(k===0||k==='wreck'){
   for(const [x,t,angle] of [[3,5,-.32],[7,2,.12],[13,6,.34]]){
@@ -232,7 +292,7 @@ box(12,2,16,7,'#713f24');box(14,1,12,5,'#ffcc67');box(14,2,4,4,'#ffdf91')
 box(12,6,16,2,'#914020');box(7,8,26,3,'#754023');box(7,8,25,2,'#eaaa47');box(9,8,12,1,'#ffe38c')
 if(pose){pen.restore();workHands(pose,cloth)}
 pen.restore()}
-if(k==='axe'||k==='pick'){poly(b,2,17,14,3,16,5,5,19);poly('#b4d1d8',5,4,12,2,19,8,16,13,10,7);box(10,4,4,3,'#566878')}
+if(k==='pick'){poly(b,2,17,14,3,16,5,5,19);poly('#78909e',2,3,10,2,17,7,19,16,14,10,9,6);poly('#c9e4e8',2,3,10,2,17,7,10,4);box(10,4,4,3,'#566878')}if(k==='axe'){poly(b,2,17,14,3,16,5,5,19);poly('#b4d1d8',5,4,12,2,19,8,16,13,10,7);box(10,4,4,3,'#566878')}
 if(k==='rod'){poly(y,2,18,11,2,14,2,5,18);box(14,3,1,11,w);box(13,13,3,4,'#f56347')}
 if(k==='fire'||k==='beacon'){box(2,15,16,3,b);poly('#fa5729',3,14,5,6,8,9,10,0,16,9,17,14,10,17);poly(y,6,14,11,6,14,14,10,17)}
 if(k==='still'||k==='well'){box(3,9,14,9,b);box(4,10,12,5,'#6fd9ef');box(2,7,16,3,'#ffdb83');poly(w,3,7,11,0,16,7)}
@@ -243,7 +303,7 @@ pen=$('logo').getContext('2d');pen.scale(2,2);art('logo');pen=ctx
 const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
 axe:['파편 도끼','야자수 벌목 가능',[3]],rod:['낚싯대','해변에서 식량 확보',[2,2],'axe'],pick:['곡괭이','바위 채굴량 증가',[4,5,2],'axe'],
-fire:['모닥불','식량 회복량 2배',[2,5,4],'axe'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
+fire:['모닥불','물고기 굽기 해금',[2,5,4],'axe'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','파편 수집가 3명 배치',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
 const stages=['axe','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',rock:'작은 돌',boulder:'큰 바위 · 통행 불가',wreck:'난파선 파편'}
 const COLS=128,ROWS=104
@@ -305,17 +365,78 @@ let gathering=null,waterPose=null
 let tab=0,place='',moving=null,path=[],target=null,hover=null,notice,last=0,started=S.t>0,travel=0
 const buildingTotals={};for(const m of S.maps)for(const a of Object.values(m))if(recipes[a.k])buildingTotals[a.k]=(buildingTotals[a.k]||0)+1;
 const map=()=>S.maps[S.isle],count=k=>buildingTotals[k]||0,has=k=>!k||S.gear[k]||count(k)>0,can=c=>c.every((v,i)=>v<=S.r[i]),pay=c=>c.forEach((v,i)=>S.r[i]-=v)
-// Older saves only recorded balances, equipment and structures.
-S.discovered??=S.r.map((v,i)=>v>0||i===3||i===4||
-  stages.some(k=>has(k)&&recipes[k][2][i]>0)||
-  (i===5&&!!(S.order||S.fleet||S.lv.some(level=>level>1))))
-function rememberStock(){
-  S.r.forEach((v,i)=>{if(v>0)S.discovered[i]=true})
+const foods={
+ ration:['비상식량','난파선에서 챙긴 보존식입니다.',[0,25,0],'ration'],
+ coconut:['코코넛','야자수를 베면 얻습니다. 갈증을 해소하고 허기도 채웁니다.',[0,15,25],'coconut'],
+ berries:['섬 열매','덤불에서 딴 열매입니다. 체력을 조금 회복합니다.',[5,10,8],'berries'],
+ raw:['안 익힌 물고기','낚시로 얻습니다. 날로 먹으면 체력과 수분이 줄어듭니다. 모닥불에서 구울 수 있습니다.',[-10,20,-12],3],
+ grilled:['구운 물고기','모닥불에서 구워 든든한 한 끼가 됩니다.',[10,45,0],'grilled'],
+ crop:['곡물','농장에서 수확한 곡물입니다.',[2,22,0],'crop']
 }
-function save(){rememberStock();try{localStorage.setItem(key,JSON.stringify(S));$('save').textContent='✓ 저장됨'}catch{$('save').textContent='저장 실패'}}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='파도섬.json';a.click()}
-async function restore(el){try{let data=JSON.parse(await el.files[0].text());if(/[<>&]/.test(JSON.stringify(data))||!data.maps?.[data.isle]?.[data.p]||!Array.isArray(data.r)||!data.gear||!Array.isArray(data.log)||data.log.some(x=>typeof x!=='string'))throw Error();if(confirm('현재 진행을 저장 파일로 교체할까요?')){localStorage.setItem(key,JSON.stringify(data));location.reload()}}catch{alert('저장 파일을 확인하세요.')}el.value=''}
-function pauseGame(help=false){clearDirections();stopWork();$('title').textContent=help?'생존 안내서':'일시정지';modal.showModal()}
+const materials={
+ scrap:['파편','난파선에서 건진 재료입니다. 도구와 시설을 만듭니다.',null,0],
+ wood:['목재','야자수를 베어 얻습니다. 건설과 도구 제작에 씁니다.',null,1],
+ stone:['돌','작은 돌을 줍거나 채석장에서 생산합니다.',null,2],
+ water:['물','해수 증류기와 우물에서 얻은 식수입니다.',[0,0,40],4],
+ coin:['주화','교역으로 벌어 연구와 항로 개척에 씁니다.',null,5]
+}
+const items={...foods,...materials}
+for(const k of ['axe','rod','pick'])items[k]=[recipes[k][0],recipes[k][1],null,k]
+S.food??={ration:S.r[3]}
+for(const k in foods)S.food[k]??=0
+function gainFood(k,v){S.food[k]+=v;S.r[3]+=v}
+// Building, trade and residents draw from the shared food total.
+function balanceFood(){
+ let extra=Object.values(S.food).reduce((a,b)=>a+b,0)-S.r[3]
+ if(extra<0)S.food.ration-=extra
+ for(const k of ['raw','crop','berries','ration','coconut','grilled']){
+   if(extra<=0)break
+   const used=Math.min(S.food[k],extra)
+   S.food[k]-=used;extra-=used
+ }
+}
+function save(){balanceFood();try{localStorage.setItem(key,JSON.stringify(S))}catch{console.warn('저장 공간이 부족합니다')}}
+const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
+let selected=null
+$('bag').innerHTML=ico('bag',36)
+function openBag(k){
+ clearDirections();stopWork();balanceFood()
+ selected=k&&quantity(k)?k:null
+ drawBag()
+ modal.showModal()
+}
+function drawBag(){
+ const keys=Object.keys(items).filter(k=>quantity(k)>0)
+ if(!keys.includes(selected))selected=keys[0]
+ $('summary').textContent='식량 합계 '+S.r[3]+'개'
+ $('meters').innerHTML=S.v.map((v,i)=>'<div>'+['체력','허기','수분'][i]+' '+Math.ceil(v)+'<div class="track"><i style="width:'+v+'%;background:'+['#ff7972','#ffc667','#65d6ff'][i]+'"></i></div></div>').join('')
+ $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
+ if(!selected){$('detail').textContent='배낭이 비어 있습니다.';return}
+ const [name,desc,stats,img]=items[selected]
+ let html=ico(img,80)+'<div class="row between"><h2>'+name+'</h2><small>× '+quantity(selected)+'</small></div><p>'+desc+'</p>'
+ if(stats){
+   html+='<div class="effects">'+stats.map((v,i)=>v?'<span class="'+(v>0?'good':'loss')+'">'+['체력','허기','수분'][i]+' '+(v>0?'+':'')+v+'</span>':'').join('')+'</div>'
+   if(selected==='raw')html+='<button '+(has('fire')?'':'disabled')+' onclick="cookFish()">'+(has('fire')?'한 마리 굽기':'모닥불 필요')+'</button>'
+   html+='<button class="ready" '+(canConsume(selected)?'':'disabled')+' onclick="consume(selected)">'+(selected==='water'?'마시기':canConsume(selected)?'먹기':'섭취 불가')+'</button>'
+ }
+ $('detail').innerHTML=html
+}
+$('slots').onclick=e=>{const btn=e.target.closest('button');if(btn){selected=btn.dataset.id;drawBag()}}
+function canConsume(k){
+ const effect=items[k][2]
+ return quantity(k)>0&&effect.some((v,i)=>v>0&&S.v[i]<100)&&S.v[0]+effect[0]>0
+}
+function consume(k,auto=false){
+ if(!canConsume(k))return
+ if(k==='water')S.r[4]--;else gainFood(k,-1)
+ S.v=S.v.map((v,i)=>Math.max(0,Math.min(100,v+items[k][2][i])))
+ if(!auto){render();save();if(modal.open)drawBag()}
+}
+function cookFish(){
+ if(!has('fire')||!S.food.raw)return
+ S.food.raw--;S.food.grilled++;selected='grilled';drawBag();save()
+}
+function pauseGame(){openBag()}
 function say(s,log=false){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('toast').hidden=true,2400);if(log){S.log.unshift(s);S.log.length=Math.min(5,S.log.length)}}
 const cost=c=>c.map((v,i)=>v?'<span class="'+(S.r[i]>=v?'good':'muted')+'">'+resources[i]+' '+v+'</span>':'').filter(Boolean).join(' · ')
 function card(k,name,desc,btn,fn,ok=true){return '<div class="item"><span class="icon">'+ico(k,32)+'</span><div><b>'+name+'</b><br><small>'+desc+'</small></div>'+(btn?'<button class="'+(ok?'ready':'')+'" onclick="'+fn+'">'+btn+'</button>':'')+'</div>'}
@@ -342,9 +463,7 @@ function recordStep(){
 }
 function render(){
 observe()
-rememberStock()
-$('stock').innerHTML=S.r.map((v,i)=>!S.discovered[i]?'':'<div class="row">'+ico(i,27)+'<div><small>'+resources[i]+'</small><div><b>'+v+'</b></div></div></div>').join('')
-let h=(8+S.t/10)%24;$('time').textContent=(h>=6&&h<19?'☀ ':'☾ ')+(1+Math.floor(S.t/240))+'일차 '+String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*6)*10).padStart(2,'0')
+balanceFood()
 renderVitals()
 $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'')
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):13
@@ -373,7 +492,7 @@ html+=card('port','상선단 Lv.'+S.fleet,'분당 50 주화씩 증가<br>'+cost(
 jobs.forEach((k,j)=>html+=card(k,roles[j]+' Lv.'+S.lv[j],cost(upgrade(j)),'연구','trade('+j+')',can(upgrade(j))))}}
 $('list').innerHTML=html
 $('history').innerHTML='<b>항해 일지</b>';for(let msg of S.log){let p=document.createElement('p');p.textContent=msg;$('history').append(p)}
-$('tools').innerHTML=place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':[['먹기',3],['마시기',4],['낚시','rod']].map(([s,k],j)=>'<button onclick="use('+j+')">'+ico(k,23)+s+' <kbd>'+(j+1)+'</kbd></button>').join('')
+$('tools').innerHTML=place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':[['먹기','ration'],['마시기',4],['낚시','rod']].map(([s,k],j)=>'<button onclick="use('+j+')">'+ico(k,23)+s+' <kbd>'+(j+1)+'</kbd></button>').join('')
 }
 function cancel(){waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
 function make(k){let [name,,c]=recipes[k];if(!can(c))return say('재료가 부족합니다');cancel();started=true
@@ -505,13 +624,7 @@ function collectSound(k,done=false){
     if(k==='water')note(.22,.27,880,890,.047)
   }
 }
-function soundLabel(){$('sound').textContent=S.muted?'효과음 켜기':'효과음 끄기'}
-function toggleSound(){
-  S.muted=!S.muted;enableAudio()
-  if(master)master.gain.value=S.muted?0:1
-  soundLabel();save()
-}
-soundLabel()
+S.muted=false
 // Store last observed objects separately from the live island.
 S.fog??={}
 const sight=5,visible=new Set()
@@ -584,8 +697,10 @@ function go(n){
 var fishing=false
 function use(i){if(modal.open)return
 if(i===2){if(!has('rod'))return say('낚싯대를 먼저 제작하세요');cancel();let n=Object.keys(memory()).map(Number).filter(a=>map()[a]&&!memory()[a]&&near(a).some(t=>!map()[t])).sort((a,b)=>dist(S.p,a)-dist(S.p,b)).find(a=>route(a));if(!n)return say('먼저 해변의 빈 땅을 탐색하세요');fishing=true;go(n);return}
-if(!S.r[i+3])return say('비축량이 없습니다');if(S.v[i+1]>=99)return say('이미 충분합니다')
-S.r[i+3]--;S.v[i+1]=Math.min(100,S.v[i+1]+(i?40:has('fire')?50:25));render()}
+if(i===0)return openBag(Object.keys(foods).find(k=>S.food[k]))
+if(!S.r[4])return say('식수가 없습니다')
+if(!canConsume('water'))return say('수분이 충분합니다')
+consume('water')}
 function arrive(){
 let n=target;target=null;let a=map()[n],k=a.k
 if(fishing||duration[k]){
@@ -610,15 +725,14 @@ function finishGather(){
   const {action:k,n}=gathering,a=map()[n]
   stopWork()
   gathering=null
-  if(k==='fish'){collectSound(k,true);S.r[3]+=4;S.fishAt=S.t+7;showGain(n,'식량 +4');render();return}
+  if(k==='fish'){collectSound(k,true);gainFood('raw',4);S.fishAt=S.t+7;showGain(n,'안 익힌 물고기 +4');render();return}
   if(a.k!==k||dist(S.p,n)!==1)return
   const i=['wreck','tree','rock','bush'].indexOf(k),gain=[3,5,has('pick')?6:2,3][i]+S.isle
   collectSound(k,true)
-  S.r[i]+=gain
-  if(i===1)S.r[3]++
-  const hydration=i===3?Math.min(12,100-S.v[2]):0
-  S.v[2]+=hydration
-  showGain(n,resources[i]+' +'+gain,i===1?'식량 +1':hydration>0?'수분 +'+Number(hydration.toFixed(2)):'')
+  if(i===3)gainFood('berries',gain)
+  else S.r[i]+=gain
+  if(i===1)gainFood('coconut',1)
+  showGain(n,(i===3?'섬 열매':resources[i])+' +'+gain,i===1?'코코넛 +1':'')
   a.regen=k;a.at=S.t+[38,60,65,35][i];a.k=null
   render()
 }
@@ -657,9 +771,9 @@ let t=Math.floor(S.t)
 for(let m of S.maps)for(let [n,a] of Object.entries(m))if(a.regen&&!a.k&&+n!==home&&a.at<=t&&(m!==map()||(+n!==S.p&&+n!==target&&!path.includes(+n)))){a.k=a.regen;delete a.regen}
 
 S.v[0]=Math.min(100,S.v[0]+(Math.min(...S.v.slice(1))<=0?-1:0.4))
-if(S.pop>=3&&S.r[3]>S.pop&&S.r[4]>S.pop){if(S.v[1]<40)use(0);if(S.v[2]<45)use(1)}
+if(S.pop>=3&&S.r[3]>S.pop&&S.r[4]>S.pop){if(S.v[1]<40){const k=['crop','ration','berries','coconut','grilled'].find(k=>S.food[k]);if(k)consume(k,true)}if(S.v[2]<45)consume('water',true)}
 if(S.v[0]<=0){S.r=S.r.map(v=>Math.floor(v*.9));S.v=[80,55,55];S.steps=0;S.p=home;centerCamera();cancel();say('구조되어 깨어났습니다 · 자원 10% 손실',true)}
-if(t%12===0)S.workers.forEach((v,i)=>{if(i===3||i===4||S.r[3]&&S.r[4])S.r[i]+=output(i)})
+if(t%12===0)S.workers.forEach((v,i)=>{if(i===3)gainFood('crop',output(3));else if(i===4||S.r[3]&&S.r[4])S.r[i]+=output(i)})
 if(t%120===0)for(let i of [3,4])S.r[i]=Math.max(0,S.r[i]-S.pop)
 if(t%60===0)S.r[5]+=S.fleet*50
 observe();if(t%5===0)save();render()}
@@ -895,17 +1009,20 @@ for(const btn of $('pad').querySelectorAll('button')){
   btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=e=>releaseDirection(e.pointerId)
   btn.oncontextmenu=e=>e.preventDefault()
 }
-onkeydown=e=>{if(modal.open)return;
+onkeydown=e=>{
+if(e.code==='KeyB'&&!e.repeat){if(modal.open)modal.close();else openBag();return}
+if(modal.open)return;
 if(directions[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
   e.preventDefault()
   if(!e.repeat)pressDirection(e.code,e.code)
   return
 }
-if(e.code==='KeyC')centerCamera();if(e.key==='Escape')cancel();if(['1','2','3'].includes(e.key))use(+e.key-1);if(e.key===' ')pauseGame()}
+if(e.code==='KeyC')centerCamera();if(e.key==='Escape')cancel();if(['1','2','3'].includes(e.key))use(+e.key-1);if(e.key===' '){e.preventDefault();openBag()}}
 onresize=resize;onpagehide=save;document.onvisibilitychange=()=>{if(document.hidden){stopWork();held.clear();queuedKey=null}save()}
 function frame(ms){if(ms-last>14){tick(Math.min(.25,(ms-last)/1000));draw(ms/1000);last=ms}requestAnimationFrame(frame)}
 resize();render();requestAnimationFrame(frame)
 </script></html>
+
 
 
 
