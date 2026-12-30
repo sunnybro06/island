@@ -438,11 +438,23 @@ if(k==='bush'||k==='bare'){
   }
 }
 if(k==='hero'||k==='npc'){
-const hero=k==='hero',cloth=hero?'#ce482c':'#376696',light=hero?'#ff8250':'#719fd0'
+const hero=k==='hero',starter=hero&&!S.gear.outfit
+const cloth=starter?'#ec9e64':hero?'#ce482c':'#376696',light=starter?'#ffc18b':hero?'#ff8250':'#719fd0'
 const skin='#ec9e64',shade='#ac5a39'
 pen.save();pen.scale(.5,.5)
+function shortsLeg(x,y,footX,footY,dir){
+  const kneeX=(x+footX)/2,kneeY=y+(footY-y)*.55
+  segment(kneeX,kneeY,footX,footY,4.5,shade)
+  segment(kneeX,kneeY,footX,footY-1,3,skin)
+  box(footX-2.5+dx,footY-1,5.5,2.5,skin)
+  box(footX-2.5+dx,footY+1,5.5,1,shade)
+  segment(x,y,kneeX,kneeY,6,'#304555')
+  segment(x-1,y,kneeX-1,kneeY,2.6,'#557483')
+  box(kneeX+dir-1,kneeY,2,1.6,'#304555')
+}
 function leg(side){
   const shift=swing*side, x=20+side*(dx?1.5:4)+dx*shift*3.5, y=37-Math.max(shift,0)*4
+  if(starter)return shortsLeg(20+side*(dx?1.5:3.5),27,x,y,side)
   box(x-3,27,6,y-27,'#253442');box(x-2,28,3,y-29,'#446071')
   box(x-3+dx,y-2,7,4,'#392824');box(x-2+dx,y-2,5,1,'#96552d')
 }
@@ -452,7 +464,7 @@ function arm(side,far=false){
   pen.save()
   pen.translate(dx?20+side*1.5:20+side*7.5,20)
   pen.rotate(dx?dx*phase*.55:side*(-.14+.07*phase))
-  box(-2.5,-1,5,6,far?'#873c2f':cloth)
+  box(-2.5,-1,5,6,far?(starter?shade:'#873c2f'):cloth)
   box(-2,-1,3.5,3.5,far?cloth:light)
   pen.translate(0,4)
   pen.rotate(dx?-dx*(.22+.12*phase):side*(.14+.08*phase))
@@ -465,6 +477,11 @@ function arm(side,far=false){
 const pose=hero&&job?workPose(job,dx,dy):null
 if(pose){
   for(const dir of [-1,1]){
+    if(starter){
+      const x=20+dir*3.5
+      shortsLeg(x,27+pose.bend,x,37,dir)
+      continue
+    }
     if(pose.planted){
       const legX=dir<0?14:21
       box(legX,27,5,10,'#253442')
@@ -484,6 +501,14 @@ if(pose){
   if(!torsoOnly&&dx)arm(-1,true)
   leg(-1);leg(1)
 }
+if(starter){
+  box(13,18,14,10,shade);box(14,18,12,9,skin)
+  box(14,19,2,6,'#ffbb81');box(24,20,2,6,'#db8555')
+  box(17,17,6,3,skin)
+  box(13,26,14,5,'#304555');box(14,28,12,3,'#496674')
+  box(13,26,14,1,'#78929b');box(15,29,3,2,'#9a8462')
+  if(dy>=0){box(19,26,2,2,'#d5bb8b');box(21,27,1,2,'#b09366')}
+}else{
 box(12,18,16,11,'#542921');box(13,18,14,9,cloth);box(14,18,3,8,light)
 box(13,27,14,2,'#51312a');box(19,27,3,2,'#e7b862')
 box(16,17,8,3,shade)
@@ -493,6 +518,7 @@ if(dy<0){
  for(let i=0;i<9;i++)box(25-i*1.3,18+i,3,2,'#613a26')
  box(11,25,7,5,'#6a4227');box(11,25,7,2,'#cf904e')
 }
+}
 if(pose&&dy){pen.save();pen.translate(0,dy*pose.dip*2)}
 box(12,8,16,9,'#432921');box(14,14,12,4,'#593321')
 if(dx){
@@ -501,7 +527,7 @@ if(dx){
  box(19,10,10,7,skin);box(21,15,7,4,skin);box(19,10,10,2,shade)
  box(22,12,7,4,"#ffc68c");if(torsoOnly&&opening<2.45)box(24,14,4,1,d);else box(25,12,2,3,d);box(28,14,2,2,skin)
  box(26,17,2,1,"#93412b");box(17,13,3,3,shade);box(17,13,2,2,skin)
- box(10,19,5,10,"#533526");box(11,20,3,7,"#ac7643")
+ if(!starter){box(10,19,5,10,"#533526");box(11,20,3,7,"#ac7643")}
  pen.restore()
 }else if(dy>=0){
  let face=14+dx*2
@@ -511,11 +537,24 @@ if(dx){
  box(face+5,16,3,1,'#93412b')
 }else box(14,11,9,5,'#633724')
 if(!pose&&!torsoOnly){if(dx)arm(1);else{arm(-1);arm(1)}}
+if(starter){
+  box(12,6,16,5,'#432921');box(14,4,10,4,'#432921')
+  box(17,3,3,2,'#432921');box(23,5,4,3,'#432921')
+  box(14,6,5,2,'#78442a');box(20,5,3,2,'#643822')
+  box(15,10,3,2,'#432921');box(20,10,2,1.5,'#432921')
+  if(dy<0)box(13,10,14,5,'#432921')
+}else{
 box(12,2,16,7,'#713f24');box(14,1,12,5,'#ffcc67');box(14,2,4,4,'#ffdf91')
 box(12,6,16,2,'#914020');box(7,8,26,3,'#754023');box(7,8,25,2,'#eaaa47');box(9,8,12,1,'#ffe38c')
+}
 if(pose&&dy)pen.restore()
 if(pose){pen.restore();if(dy>=0)workHands(pose,cloth)}
 pen.restore()}
+if(k==='outfit'){
+  poly('#862e21',1,7,6,3,14,3,19,7,16,11,14,10,14,18,6,18,6,10,4,11)
+  poly('#e15836',2,7,6,3,9,6,12,6,14,3,18,7,16,9,13,8,13,16,7,16,7,8,4,9)
+  box(7,3,6,2,'#ffc767');box(6,13,8,2,'#593722');box(9,13,2,2,'#f9c66a')
+}
 if(k==='pick'){poly(b,2,17,14,3,16,5,5,19);poly('#78909e',2,3,10,2,17,7,19,16,14,10,9,6);poly('#c9e4e8',2,3,10,2,17,7,10,4);box(10,4,4,3,'#566878')}if(k==='axe'){
   poly('#67391c',2,17,14,2,16,4,5,19);segment(4,17,14,4,1.4,'#d39049')
   poly('#394751',5,4,12,1,19,7,17,13,10,8)
@@ -544,7 +583,8 @@ pen=$('logo').getContext('2d');pen.scale(2,2);art('logo');pen=ctx
 const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
 axe:['돌 도끼','야자수 벌목 가능',[3,0,2,0,0,0,1]],
-bench:['기초 제작대','1단계 · 낚싯대, 곡괭이, 모닥불 해금',[0,5],'axe'],
+outfit:['생존복','제작 즉시 착용 · 옷, 모자, 신발과 배낭',[0,0,0,0,0,0,3],'bench'],
+bench:['기초 제작대','낚싯대, 곡괭이, 생존복, 모닥불 해금',[0,5],'axe'],
 rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','바위 채굴량 증가',[4,5,2],'bench'],
 fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
@@ -679,7 +719,7 @@ const materials={
  coin:['주화','교역으로 벌어 연구와 항로 개척에 씁니다.',null,5]
 }
 const items={...foods,...materials}
-for(const k of ['axe','rod','pick'])items[k]=[recipes[k][0],recipes[k][1],null,k]
+for(const k of ['axe','rod','pick','outfit'])items[k]=[recipes[k][0],recipes[k][1],null,k]
 S.r[6]??=0
 if(!S.resourceVersion){
   S.maps.forEach((m,j)=>{
@@ -860,7 +900,7 @@ const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
 $('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
-if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','rod','pick'])){
+if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','rod','pick','outfit'])){
  const [name,desc,c,pre]=recipes[k],done=has(k),repeat=tab&&jobs.concat('hut','still','fire').includes(k)
  if(!has(pre)&&!done)continue
  const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
@@ -887,9 +927,10 @@ function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearD
 function make(k){
 const [name,,c,pre]=recipes[k]
 if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
+if(k==='outfit'&&has(k))return
 if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
 if(!can(c))return say('재료가 부족합니다');cancel();started=true
-if(!buildTimes[k]){pay(c);S.gear[k]=true;say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
+if(!buildTimes[k]){pay(c);S.gear[k]=true;if(k==='outfit')save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
 else{place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
 function hire(){if(S.pop>=count('hut')*3)return say('오두막을 더 지으세요');if(!can(rescue()))return say('식량과 물이 부족합니다');pay(rescue());S.pop++;say('생존자가 합류했습니다',true);render()}
 function assign(i,d){if(S.workers[i]+d<0||S.workers[i]+d>3*count(jobs[i]))return say('시설 정원을 확인하세요');if(d>0&&S.workers.reduce((a,b)=>a+b)>=S.pop)return say('대기 중인 주민이 없습니다');S.workers[i]+=d;render()}
@@ -1252,7 +1293,7 @@ function finishGather(){
     }
     a.k=building;collectSound(k,true)
     if(building==='bench'&&from===null){
-      tab=0;say('기초 제작대 완성 · 낚싯대, 곡괭이, 모닥불 해금',true)
+      tab=0;say('기초 제작대 완성 · 낚싯대, 곡괭이, 생존복, 모닥불 해금',true)
     }else say(name+' 건설 완료',true)
     cancel();save();return
   }
@@ -1664,6 +1705,7 @@ function endOpening(){
 }
 if(S.fallen){rescuePlayer()}else if(hasPlayer){opening=null;curtain.remove()}
 function wakePose(){
+ const starter=!S.gear.outfit
  const t=opening,s=size,rise=ease(t,2.2,3.35),stand=ease(t,3.5,4.8)
  const angle=1.53-.64*rise-.89*stand
  const x=sx(S.p)+s*.5,y=sy(S.p)+s*.9
@@ -1673,8 +1715,8 @@ function wakePose(){
  for(const d of [-1,1]){
    const kx=hx-6+9*rise+(d*4-3)*stand,ky=-3-4*rise-stand
    const fx=(-19+4*rise)*(1-stand)+4*d*stand,fy=-2+d*(1-stand)
-   segment(hx+d*2,hy,kx,ky,5,'#446071');segment(kx,ky,fx,fy,5,'#253442')
-   box(fx-3,fy-2,7,4,'#392824')
+   segment(hx+d*2,hy,kx,ky,5,'#446071');segment(kx,ky,fx,fy,5,starter?'#ec9e64':'#253442')
+   box(fx-3,fy-2,7,4,starter?'#df915b':'#392824')
  }
  // Pivot the upper body at the hips, then push up from both hands.
  ctx.save();ctx.translate(hx,hy+.45*Math.sin(t*5)*(1-rise));ctx.rotate(angle)
@@ -1685,7 +1727,7 @@ function wakePose(){
    const ax=hx+8*Math.sin(angle)+d*7*Math.cos(angle),ay=hy-8*Math.cos(angle)+d*2*Math.sin(angle)
    const handX=(13+d*5)*(1-stand)+d*8*stand,handY=-2-9*stand
    const ex=(ax+handX)/2-2*(1-stand),ey=(ay+handY)/2+1
-   segment(ax,ay,ex,ey,4.6,'#d64d2b');segment(ex,ey,handX,handY,3.6,'#ffc17c')
+   segment(ax,ay,ex,ey,4.6,starter?'#ec9e64':'#d64d2b');segment(ex,ey,handX,handY,3.6,'#ffc17c')
  }
  ctx.restore()
 }
