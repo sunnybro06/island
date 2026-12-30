@@ -700,16 +700,21 @@ let selected=null
 $('bag').innerHTML=ico('bag',36)
 function openBag(k){
  $('saltInfo').hidden=true
- clearDirections();stopWork();balanceFood()
+ clearDirections();balanceFood()
  selected=k&&quantity(k)?k:null
  drawBag()
  modal.showModal()
 }
+let bagState=''
+function updateBagMeters(){
+ $('meters').innerHTML=S.v.map((v,i)=>'<div>'+['체력','허기','수분'][i]+' '+Math.ceil(v)+'<div class="track"><i style="width:'+v+'%;background:'+['#ff7972','#ffc667','#65d6ff'][i]+'"></i></div></div>').join('')
+}
 function drawBag(){
+ bagState=Object.keys(items).map(quantity).join(',')
  const keys=Object.keys(items).filter(k=>quantity(k)>0)
  if(!keys.includes(selected))selected=keys[0]
  $('summary').textContent='식량 합계 '+S.r[3]+'개'
- $('meters').innerHTML=S.v.map((v,i)=>'<div>'+['체력','허기','수분'][i]+' '+Math.ceil(v)+'<div class="track"><i style="width:'+v+'%;background:'+['#ff7972','#ffc667','#65d6ff'][i]+'"></i></div></div>').join('')
+ updateBagMeters()
  $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
  if(!selected){$('detail').textContent='배낭이 비어 있습니다.';return}
  const [name,desc,stats,img]=items[selected]
@@ -729,7 +734,7 @@ function consume(k,auto=false){
  if(!canConsume(k))return
  if(k==='water')S.r[4]--;else gainFood(k,-1)
  S.v=S.v.map((v,i)=>Math.max(0,Math.min(100,v+items[k][2][i])))
- if(!auto){render();save();if(modal.open)drawBag()}
+ if(!auto){render();save()}
 }
 function pauseGame(){openBag()}
 function say(s,log=false){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('toast').hidden=true,2400);if(log){S.log.unshift(s);S.log.length=Math.min(5,S.log.length)}}
@@ -801,6 +806,14 @@ function tickThirst(dt){
   if(drain||Math.floor(old)!==Math.floor(elapsed))renderVitals()
 }
 function renderVitals(){
+  if(modal.open){
+    if(bagState!==Object.keys(items).map(quantity).join(','))drawBag()
+    else{
+      updateBagMeters()
+      const button=$('detail').querySelector('button')
+      if(button&&button.disabled===canConsume(selected))drawBag()
+    }
+  }
   updateEffects()
   const [health,hunger,water]=S.v
   $('bars').classList.toggle('urgent',hunger<=20||water<=20)
@@ -1174,7 +1187,7 @@ function finishGather(){
   render()
 }
 function tick(dt){
-if(modal.open||document.hidden||opening!==null)return
+if(document.hidden||opening!==null)return
 const previous=Math.floor(S.clock)
 S.clock+=dt
 if(Math.floor(S.clock)!==previous)updateClock()
@@ -1498,6 +1511,7 @@ const curtain=$('opening'),film=$('cinema'),screenPen=film.getContext('2d')
 const ease=(t,a,b)=>{const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2*f)}
 function collapse(){
   if(opening!==null)return
+  if(modal.open)modal.close()
   S.fallen=true
   gains.length=0;drag=null;hover=null;$('tip').hidden=true;$('toast').hidden=true
   cancel();centerCamera();save()
