@@ -1,6 +1,6 @@
 ﻿<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 · 파도섬</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#102532;color:#f4f5ed;font:14px "Malgun Gothic",sans-serif;overflow:hidden;--gold:#ffd078;--dim:#abc1c9}header,.row,button,nav,#stock,.tools{display:flex;align-items:center;gap:10px}header{height:76px;background:#102431;padding:0 24px;border-bottom:1px solid #35515e;justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}canvas{image-rendering:pixelated}button{font:inherit;font-weight:bold;cursor:pointer;color:inherit;background:#203c4a;border:1px solid #385463;border-radius:9px;padding:10px;justify-content:center}button:hover,.active{background:#335667;border-color:#77c8c0}button:active{transform:translateY(1px)}#stock{gap:clamp(10px,2vw,40px)}small,.sub{color:var(--dim);font-size:12px;line-height:1.7}b{font-size:15px}main{display:grid;grid-template-columns:1fr 338px;height:calc(100dvh - 76px)}section{position:relative;min-width:0;overflow:hidden}#sea{width:100%;height:100%;cursor:crosshair;touch-action:none}aside{padding:20px;background:#132c39;overflow:auto;scrollbar-width:thin;border-left:1px solid #45616c}article{padding:17px;border:1px solid #466268;border-radius:13px;background:#213f48;margin:0 0 20px}h2{font-size:19px;margin:13px 0 6px}p{margin:5px 0 11px;line-height:1.65;color:#c8d9dc;font-size:13px}.gold{color:var(--gold)}.between{justify-content:space-between}.panel{position:absolute;background:#102936f5;border:1px solid #4b6b74;box-shadow:0 4px 0 #082d4240;border-radius:12px;padding:13px}.bars{left:18px;top:18px;width:192px}.bars .row{height:26px;font-size:12px}.track{height:8px;background:#0b202c;border-radius:4px;flex:1;overflow:hidden}.track i{display:block;height:100%;border-radius:4px}.tools,#toast,#hint{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap}.tools{padding:7px}.tools button{padding:6px 10px;font-size:13px}kbd{color:#bad1d3;background:#112933;padding:3px 6px;border-radius:4px}#toast{bottom:100px;pointer-events:none;color:#ffe09a}#tip{pointer-events:none;padding:7px 11px;font-size:13px}nav{gap:4px;border-bottom:1px solid #385360;margin-bottom:14px}nav button{flex:1;border:none;background:none;color:#a5bec7;border-radius:0;padding:12px 0}nav .active{background:none;color:var(--gold);box-shadow:inset 0 -3px var(--gold)}.item{display:flex;gap:11px;align-items:center;padding:13px 10px;background:#1b3644;border:1px solid #324e5a;margin:9px 0;border-radius:10px}.item>div{flex:1}.item button{font-size:12px;padding:8px}.ready{background:#ffce76;border-color:#ffc154;color:#392b1b}.ready:hover{background:#ffe09b}.icon{background:#102935;border-radius:8px;padding:4px}.muted{color:#91abba}.good{color:#79e5bd}dialog{color:white;background:#152f3e;border:1px solid #557887;border-radius:15px;width:420px;padding:25px}dialog::backdrop{background:#03182399}#location{right:18px;top:18px;padding:10px 14px;font-weight:bold}.bars span{width:27px;text-align:right}#history{margin-top:24px;border-top:1px solid #395461;padding-top:14px}#history p{font-size:12px;color:#9db9c3}#save{font-size:11px;color:#79cfb3}
+*{box-sizing:border-box}body{margin:0;background:#102532;color:#f4f5ed;font:600 14px "Malgun Gothic",sans-serif;overflow:hidden;--gold:#ffd078;--dim:#abc1c9}header,.row,button,nav,#stock,.tools{display:flex;align-items:center;gap:10px}header{height:76px;background:#102431;padding:0 24px;border-bottom:1px solid #35515e;justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}canvas{image-rendering:pixelated}button{font:inherit;font-weight:bold;cursor:pointer;color:inherit;background:#203c4a;border:1px solid #385463;border-radius:9px;padding:10px;justify-content:center}button:hover,.active{background:#335667;border-color:#77c8c0}button:active{transform:translateY(1px)}#stock{gap:clamp(10px,2vw,40px)}small,.sub{color:var(--dim);font-size:12px;line-height:1.7}b{font-size:15px}main{display:grid;grid-template-columns:1fr 338px;height:calc(100dvh - 76px)}section{position:relative;min-width:0;overflow:hidden}#sea{width:100%;height:100%;cursor:crosshair;touch-action:none}aside{padding:20px;background:#132c39;overflow:auto;scrollbar-width:thin;border-left:1px solid #45616c}article{padding:17px;border:1px solid #466268;border-radius:13px;background:#213f48;margin:0 0 20px}h2{font-size:19px;margin:13px 0 6px}p{margin:5px 0 11px;line-height:1.65;color:#c8d9dc;font-size:13px}.gold{color:var(--gold)}.between{justify-content:space-between}.panel{position:absolute;background:#102936f5;border:1px solid #4b6b74;box-shadow:0 4px 0 #082d4240;border-radius:12px;padding:13px}.bars{left:18px;top:18px;width:192px}.bars .row{height:26px;font-size:12px}.track{height:8px;background:#0b202c;border-radius:4px;flex:1;overflow:hidden}.track i{display:block;height:100%;border-radius:4px}.tools,#toast,#hint{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap}.tools{padding:7px}.tools button{padding:6px 10px;font-size:13px}kbd{color:#bad1d3;background:#112933;padding:3px 6px;border-radius:4px}#toast{bottom:100px;pointer-events:none;color:#ffe09a}#tip{pointer-events:none;padding:7px 11px;font-size:13px}nav{gap:4px;border-bottom:1px solid #385360;margin-bottom:14px}nav button{flex:1;border:none;background:none;color:#a5bec7;border-radius:0;padding:12px 0}nav .active{background:none;color:var(--gold);box-shadow:inset 0 -3px var(--gold)}.item{display:flex;gap:11px;align-items:center;padding:13px 10px;background:#1b3644;border:1px solid #324e5a;margin:9px 0;border-radius:10px}.item>div{flex:1}.item button{font-size:12px;padding:8px}.ready{background:#ffce76;border-color:#ffc154;color:#392b1b}.ready:hover{background:#ffe09b}.icon{background:#102935;border-radius:8px;padding:4px}.muted{color:#91abba}.good{color:#79e5bd}dialog{color:white;background:#152f3e;border:1px solid #557887;border-radius:15px;width:420px;padding:25px}dialog::backdrop{background:#03182399}#location{right:18px;top:18px;padding:10px 14px;font-weight:bold}.bars span{width:27px;text-align:right}#history{margin-top:24px;border-top:1px solid #395461;padding-top:14px}#history p{font-size:12px;color:#9db9c3}#save{font-size:11px;color:#79cfb3}
 @media(max-width:1050px){main{grid-template-columns:1fr 290px}aside{padding:12px}header{padding:0 10px}#stock .row{gap:3px}#stock small,#save,kbd{display:none}.bars{transform:scale(.83);transform-origin:top left}}
 @media(max-width:760px){header{height:95px;flex-wrap:wrap;gap:0}#stock{order:3;width:100%;justify-content:space-around;gap:0}main{display:flex;flex-direction:column;height:calc(100dvh - 95px)}section{height:58%;flex:none}aside{flex:1}.tools{bottom:4px;gap:3px}.tools button{font-size:11px;padding:2px 5px}.bars{top:4px;left:4px;transform:scale(.67)}#location{top:4px;right:4px;font-size:11px}article{margin-bottom:6px;padding:10px}h2{margin:5px 0}#toast{bottom:55px;font-size:11px}}
 #pad{display:none}
@@ -507,6 +507,17 @@ if(k==='pick'){poly(b,2,17,14,3,16,5,5,19);poly('#78909e',2,3,10,2,17,7,19,16,14
   poly('#c1c7be',12,3,18,7,16,10)
   for(let j=0;j<3;j++)segment(8+j,5+j,12+j,2+j,1,'#f5c875')
 }
+if(k==='bench'){
+  for(const x of [3,14]){
+    box(x,9,3,10,'#49291e');box(x,10,2,8,'#a56734')
+    box(x-1,12,4,2,'#eac27a')
+  }
+  box(5,15,10,2,'#794326')
+  box(1,7,18,5,'#572f21');box(1,7,18,3,'#d68d48')
+  box(2,7,16,1,'#ffe19c');box(6,9,6,1,'#9c5c35')
+  box(4,3,2,5,'#643e28');box(3,2,6,2,'#94adb1');box(3,2,5,1,'#e6ebda')
+  box(12,5,5,2,'#80502b');box(13,5,4,1,'#ffcb75')
+}
 if(k==='rod'){poly(y,2,18,11,2,14,2,5,18);box(14,3,1,11,w);box(13,13,3,4,'#f56347')}
 if(k==='fire'||k==='beacon'){box(2,15,16,3,b);poly('#fa5729',3,14,5,6,8,9,10,0,16,9,17,14,10,17);poly(y,6,14,11,6,14,14,10,17)}
 if(k==='still'||k==='well'){box(3,9,14,9,b);box(4,10,12,5,'#6fd9ef');box(2,7,16,3,'#ffdb83');poly(w,3,7,11,0,16,7)}
@@ -516,18 +527,20 @@ function icon(k,size=30){let c=document.createElement('canvas');c.width=c.height
 pen=$('logo').getContext('2d');pen.scale(2,2);art('logo');pen=ctx
 const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
-axe:['돌 도끼','야자수 벌목 가능',[3,0,2,0,0,0,1]],rod:['낚싯대','해변에서 식량 확보',[2,2],'axe'],pick:['곡괭이','바위 채굴량 증가',[4,5,2],'axe'],
-fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'axe'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
+axe:['돌 도끼','야자수 벌목 가능',[3,0,2,0,0,0,1]],
+bench:['기초 제작대','1단계 · 낚싯대, 곡괭이, 모닥불 해금',[0,5],'axe'],
+rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','바위 채굴량 증가',[4,5,2],'bench'],
+fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
 // Rope is the seventh resource so legacy inventory indices remain stable.
-const ropeCosts={rod:2,pick:1,still:1,hut:3,beacon:2,camp:3,farm:2,mine:4,well:4,shop:4,port:10,tower:6}
+const ropeCosts={bench:1,rod:2,pick:1,still:1,hut:3,beacon:2,camp:3,farm:2,mine:4,well:4,shop:4,port:10,tower:6}
 for(const [item,amount] of Object.entries(ropeCosts)){
   const cost=recipes[item][2]
   while(cost.length<6)cost.push(0)
   cost.push(amount)
 }
-const buildTimes={fire:5,still:8,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
-const stages=['axe','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 열매가 자라는 중',rope:'끈',rock:'작은 돌',boulder:'큰 바위 · 통행 불가',wreck:'나무 파편'}
+const buildTimes={bench:6,fire:5,still:8,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
+const stages=['axe','bench','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 열매가 자라는 중',rope:'끈',rock:'작은 돌',boulder:'큰 바위 · 통행 불가',wreck:'나무 파편'}
 const COLS=128,ROWS=104
 const id=(x,y)=>y*COLS+x,X=n=>n%COLS,Y=n=>Math.floor(n/COLS)
 const near=n=>[n-1,n+1,n-COLS,n+COLS],dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))
@@ -808,14 +821,14 @@ observe()
 balanceFood()
 renderVitals()
 $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'')
-let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):13
+let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):stages.length
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
-let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','도끼로 야자수를 베어 목재를 모으세요. 건설 탭에서 모닥불도 지을 수 있습니다.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
+let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','제작 탭에서 낚싯대를 만드세요. 바다를 누르면 낚시할 수 있습니다.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
 let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filter(a=>a!==null):[S.maps.length<5?S.maps.length/5:S.phase/60]
 const unlocked=unlockedTabs()
 if(!unlocked[tab])tab=0
 const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
-$('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<2?0:i<4?1:i<6?2:i<11?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
+$('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
 if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','rod','pick'])){
@@ -842,8 +855,12 @@ $('history').innerHTML='<b>항해 일지</b>';for(let msg of S.log){let p=docume
 $('tools').innerHTML=['build','cook'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
 }
 function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
-function make(k){let [name,,c]=recipes[k];if(!can(c))return say('재료가 부족합니다');cancel();started=true
-if(!buildTimes[k]){pay(c);S.gear[k]=true;say(name+' 제작 완료',true);if(k==='pick')tab=1}
+function make(k){
+const [name,,c,pre]=recipes[k]
+if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
+if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
+if(!can(c))return say('재료가 부족합니다');cancel();started=true
+if(!buildTimes[k]){pay(c);S.gear[k]=true;say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
 else{place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
 function hire(){if(S.pop>=count('hut')*3)return say('오두막을 더 지으세요');if(!can(rescue()))return say('식량과 물이 부족합니다');pay(rescue());S.pop++;say('생존자가 합류했습니다',true);render()}
 function assign(i,d){if(S.workers[i]+d<0||S.workers[i]+d>3*count(jobs[i]))return say('시설 정원을 확인하세요');if(d>0&&S.workers.reduce((a,b)=>a+b)>=S.pop)return say('대기 중인 주민이 없습니다');S.workers[i]+=d;render()}
@@ -1097,6 +1114,7 @@ if(fishing||duration[k]){
   return
 }
 if(n!==S.p)return say('목표가 바뀌었습니다')
+else if(k==='bench')change(0)
 else if(k==='bare')say('열매가 다시 열리기까지 '+Math.max(1,Math.ceil(a.at-S.t))+'초')
 else if(k==='still'||k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+Math.ceil(a.cool-S.t)+'초');waterPose={action:'water',time:0,total:.92};collectSound('water',true);S.r[4]+=4;a.cool=S.t+10;showGain(n,'물 +4')}
 else if(k){if(k==='beacon'||k==='hut'||jobs.includes(k))change(k==='port'?3:2);say(recipes[k][0]+' · Shift 클릭으로 이전')}
@@ -1132,7 +1150,10 @@ function finishGather(){
       }
       delete a.regen;delete a.at
     }
-    a.k=building;collectSound(k,true);say(name+' 건설 완료',true)
+    a.k=building;collectSound(k,true)
+    if(building==='bench'&&from===null){
+      tab=0;say('기초 제작대 완성 · 낚싯대, 곡괭이, 모닥불 해금',true)
+    }else say(name+' 건설 완료',true)
     cancel();save();return
   }
   if(k==='fish'){collectSound(k,true);gainFood('raw',4);S.fishAt=S.t+7;showGain(n,'안 익힌 물고기 +4');render();return}
