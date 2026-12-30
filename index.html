@@ -168,17 +168,11 @@ function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
 // Work poses use the same 40-unit skeleton as walking. Hands and tools
 // share a grip point, while the feet stay planted beneath the hips.
-// Hold each pixel-art pose until the next beat. The work timer stays continuous.
-// Keep the contact beat, allow a longer recovery, then accelerate into the next reach.
-const verticalPhases=[0,.065,.125,.18,.22,.29,.38,.5,.61,.70,.78,.89]
-function verticalFrame(phase){
-  return verticalPhases[Math.min(verticalPhases.length-1,Math.floor(phase*verticalPhases.length))]
-}
 function workPose(job,dx,dy){
   const {action:k,time,total}=job
-  const stepped=!!dy&&!!duration[k]
-  const progress=k==='water'?.5*time/total:(time/(workInterval[k]||total))%1
-  const phase=stepped?verticalFrame(progress):progress
+
+  const phase=k==='water'?.5*time/total:(time/(workInterval[k]||total))%1
+
   const contact=Math.cos(phase*Math.PI)**4
   const lift=Math.sin(phase*Math.PI)**2
   const side=dx||1
@@ -192,8 +186,8 @@ function workPose(job,dx,dy){
     const hit=Math.cos(phase*Math.PI)**6
     Object.assign(pose,{bend:2*hit,lean:dx*(hit*.5-.16),x:side*(8+(dx?5:1)*hit),y:15+hit*(8+dy*6),angle:dy<0?-.22-hit*1.44:-1.38+hit*(1.46+dy*1.07)})
   }else if(k==='fish'){
-    const reelTime=Math.max(0,1-(total-time)/.72)
-    const reel=stepped?Math.round(reelTime*10)/10:reelTime
+    const reel=Math.max(0,1-(total-time)/.72)
+
     Object.assign(pose,{bend:1+contact,lean:dx*(.12-.35*reel),x:side*9,y:23-2*contact-6*reel,reel,angle:-.48-.14*contact-.78*reel+dy*.42})
   }else if(k==='wreck'){
     const pull=Math.sin(Math.PI*Math.min(1,phase*1.4))**2
@@ -210,7 +204,7 @@ function workPose(job,dx,dy){
     pose.dip=reach
     pose.bend=1+reach*(strike?2:k==='fish'?1:4)
     pose.lean=(two?0:.055)*Math.sin(phase*2*Math.PI)
-    if(stepped){pose.bend=Math.round(reach*(strike?1:2));pose.lean=0;pose.planted=true}
+    if(duration[k]){pose.bend=reach*(strike?1:2);pose.lean=0;pose.planted=true}
     pose.scale=1-reach*(strike?.06:.15)
     const shoulder=28+pose.bend-8*pose.scale
     if(strike){
@@ -1300,10 +1294,10 @@ if(k){
   box(x+s*.14,y+s*.72,s*.72,s*.16,'#49432238')
   ctx.save()
   if(gathering?.n===n&&gathering.action===k){
-    const beat=(gathering.time/workInterval[k])%1
-    const phase=S.facing[1]?verticalFrame(beat):beat
+    const phase=(gathering.time/workInterval[k])%1
+
     const pull=Math.sin(Math.PI*Math.min(1,phase*1.4))**2
-    const shake=S.facing[1]?(Math.cos(phase*17)*Math.exp(-phase*5.6)*.46):Math.sin(phase*26)*Math.exp(-phase*8)
+    const shake=Math.sin(phase*26)*Math.exp(-phase*8)
     ctx.translate(x+s*.5,y+s*.88)
     if(k==='tree'||k==='bush')ctx.rotate(shake*(k==='tree'?.11:.22))
     if(k==='wreck')ctx.translate(-S.facing[0]*s*.14*pull,-s*.08*pull)
@@ -1501,6 +1495,7 @@ function frame(ms){
 }
 resize();render();requestAnimationFrame(frame)
 </script></html>
+
 
 
 
