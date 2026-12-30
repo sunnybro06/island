@@ -1168,6 +1168,7 @@ function finishGather(){
       pay(cost);buildingTotals[building]=count(building)+1
     }else{
       const old=map()[from];a.cool=old.cool||0;old.k=null;delete old.cool
+      memory()[from]=null
     }
     if(a.regen){
       const m=map()
@@ -1304,10 +1305,17 @@ function viewport(){
   return list
 }
 function fogMask(view){
+  const seen=memory()
+  for(const n of view)if(!visible.has(n))box(sx(n),sy(n),size,size,'rgba(5,10,20,.46)')
+  // Keep distant structures above the fog, but below the night tint.
+  for(const n of view)if(!visible.has(n)&&buildTimes[seen[n]]){
+    sprite(seen[n],sx(n)+size*.5,sy(n)+size*.94,size*1.08)
+  }
+  const night=Math.max(0,-Math.cos((S.clock/144-1/6)*Math.PI*2))
+  if(night)box(0,0,W,H,'rgba(18,19,77,'+night*.31+')')
   ctx.beginPath();ctx.rect(0,0,W,H)
   for(const n of view)ctx.rect(sx(n),sy(n),size,size)
   ctx.fillStyle='#000';ctx.fill('evenodd')
-  for(const n of view)if(!visible.has(n))box(sx(n),sy(n),size,size,'rgba(5,10,20,.46)')
 }
 // Cache shoreline distances in world coordinates so panning does not reset waves.
 const waterCache=new WeakMap(),surf=document.createElement('canvas')
@@ -1447,7 +1455,7 @@ if(k){
     if(k==='rock'||k==='rope')ctx.translate(0,-s*.045*pull)
     ctx.translate(-x-s*.5,-y-s*.88)
   }
-  sprite(k,x+s*.5,y+s*.94,s*(k==='tree'?1.26:labels[k]?.92:1.08))
+  if(!buildTimes[k]||visible.has(n))sprite(k,x+s*.5,y+s*.94,s*(k==='tree'?1.26:labels[k]?.92:1.08))
   ctx.restore()
 }
 }
@@ -1472,7 +1480,7 @@ if(gathering?.action==='tree')drawWoodChips(gathering)
 let open=tiles.filter(n=>!m[n].k&&n!==home)
 for(let i=0;i<Math.min(12,S.pop,open.length);i++){let n=open[(i*23)%open.length],b=near(n).find(a=>open.includes(a)&&a!==S.p);if(n===S.p||!b||!visible.has(n)||!visible.has(b))continue;let f=(1+Math.sin(S.t*1.3+i))/2;sprite('npc',sx(n)+s/2+(sx(b)-sx(n))*f,sy(n)+s*.9+(sy(b)-sy(n))*f,s*.94)}
 if(place&&visible.has(hover)&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
-let night=Math.max(0,-Math.cos((S.clock/144-1/6)*Math.PI*2));box(0,0,W,H,'rgba(18,19,77,'+night*.31+')');fogMask(view);workBar();drawGains()
+fogMask(view);workBar();drawGains()
 }
 function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='fire'?'모닥불 · 물고기 굽기 6초':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
 sea.oncontextmenu=e=>e.preventDefault()
