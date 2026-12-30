@@ -94,8 +94,20 @@ aside button:hover,#modal button:hover{filter:brightness(1.13)}
 @media(min-width:1051px){main{grid-template-columns:minmax(0,1fr) clamp(352px,25vw,420px)}}
 @media(max-width:1050px){aside{padding:14px 10px}.recipe{padding:9px}.recipe .row{gap:7px}.ingredients{gap:4px 7px}.recipeText>b{font-size:15px}}
 @media(max-width:760px){header strong{font-size:20px}#logo{width:34px;height:34px}aside{border-left:0;border-top:5px double #77502b;padding:10px 14px}article{margin-bottom:8px;padding-bottom:5px}#goal h2{font-size:18px;margin:6px 0 3px}#goal p{font-size:12px;margin:2px 0}.chapter{font-size:11px;padding:3px 14px 3px 7px}nav button{padding:7px 0}nav{margin-bottom:8px}.recipe .icon img{width:34px;height:34px}.recipeText small{margin-top:0}.ingredients{margin-top:6px;padding-top:5px}.tools{padding:5px}.tools button{padding:6px 8px}.etch{max-width:300px;align-self:center}.bars{top:6px;left:6px}#location{padding:8px 11px}.bars small{padding-top:3px}}
-.compass{pointer-events:none;position:absolute;bottom:17px;right:16px;width:80px;filter:drop-shadow(0 2px 2px #0008)}
-@media(max-width:900px),(pointer:coarse){.compass{display:none}}
+#clock{border:1px solid #bc9655;box-shadow:inset 0 0 0 3px #10262c,inset 0 0 0 4px #d9b37047;background:#112e36;padding:8px 16px;border-radius:7px}
+#sun{font-size:23px;color:#ffce70}#day{color:#ffe3aa}#hour{font:bold 21px monospace;color:#fff4da}
+#bag{position:absolute;right:18px;bottom:18px;width:82px;height:82px;background:linear-gradient(#245056,#102a31);border:2px solid #c69e5c}
+#bag img{width:88%;height:auto}
+#tools:empty{display:none}
+#locate{bottom:18px!important}
+@media(max-width:760px),(pointer:coarse){
+ #bag{width:61px;height:61px;bottom:10px;right:10px}
+ #locate{bottom:80px!important}
+ #pad{bottom:10px}
+ #clock{padding:5px 10px;gap:6px}#hour{font-size:17px}#sun{font-size:18px}
+ #tools{bottom:14px;max-width:calc(100% - 150px)}
+ #tools button{white-space:normal}
+}
 aside{min-width:0;overflow-wrap:anywhere}
 .recipe small,.item small{font-variant-numeric:tabular-nums}
 @media(max-height:710px) and (max-width:760px){section{height:53%}.etch{max-width:220px}}
@@ -131,21 +143,19 @@ aside{min-width:0;overflow-wrap:anywhere}
 #saltInfo .risk{background:#8e392e;border-color:#ea9763}
 @media(max-width:1050px){#effects{top:133px}}
 @media(max-width:760px){#effects{left:6px;top:98px}#thirst{width:35px;height:35px}#thirstInfo{left:40px}#salt{bottom:52px;font-size:11px;padding:6px 9px}#saltInfo{bottom:52px}#salt img{display:none}}
+#saltInfo [hidden]{display:none}
+#saltInfo{bottom:24px}#saltInfo .row{gap:6px}
+@media(max-width:760px),(pointer:coarse){#saltInfo{bottom:50%;transform:translate(-50%,50%)}#saltInfo button{padding:8px 10px}#tools{left:55%}}
 </style>
-<div id="opening"><canvas id="cinema"></canvas><button onclick="endOpening()" style="opacity:0">건너뛰기 ›</button></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button></header>
+<div id="opening"><canvas id="cinema"></canvas><button onclick="endOpening()" style="opacity:0">건너뛰기 ›</button></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div></header>
 <main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div id="effects" hidden>
 <button id="thirst" aria-label="갈증 효과" aria-expanded="false" onclick="toggleThirst()"></button>
 <div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 다시 마실 수 있습니다.</small></div></div>
-<button class="panel" id="salt" hidden onclick="saltPrompt(true)">바닷물 마시기</button>
-<div id="saltInfo" class="panel" hidden><b>바닷물을 마실까요?</b><br><span class="good" style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small><div class="row"><button onclick="saltPrompt(false)">취소</button><button class="risk" onclick="drinkSea()">마시기</button></div></div>
-<div class="panel row" id="location"></div><svg class="compass" viewBox="-50 -54 100 104" aria-hidden="true">
-<g fill="#102c32" stroke="#ceaa6a">
-<circle r="36"/><circle r="32" stroke-dasharray="1 4.027" stroke-width="4"/><circle r="27"/>
-<path d="M-19-19 0-6 19-19 6 0 19 19 0 6 -19 19 -6 0Z" fill="#bc9356"/>
-<path d="M0-37 7-7 40 0 7 7 0 41 -7 7 -40 0 -7-7Z" fill="#fbe4ab"/>
-<path d="M0 0 0-37 7-7Z" fill="#ba4938"/><path d="M0 0 40 0 7 7ZM0 0 0 41 -7 7ZM0 0 -40 0 -7-7Z" fill="#855738"/>
-<circle r="4" fill="#724524"/>
-</g><text fill="#ffdfa1" font-family="Georgia" font-size="14" font-weight="bold" y="-40" text-anchor="middle">N</text></svg><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
+<div id="saltInfo" class="panel" hidden>
+<b id="waterQuestion">바닷물을 마실까요?</b><br>
+<span id="saltCost"><span style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small></span>
+<div class="row"><button onclick="saltPrompt(false)">취소</button><button id="fishHere" onclick="fishHere()">낚시</button><button id="drinkHere" class="risk" onclick="drinkSea()">마시기</button></div></div>
+<div class="panel row" id="location"></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
 <svg class="etch" viewBox="0 0 320 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M7 84q52-5 86 0t75-1 144 0M28 92h65m17 0h39m32-1h102M57 99h18m9 1h46m92-1h29M109 107h50m24-1h22"/>
 <path d="M136 82l20-5 15-6 20-2 16-6 35 5 24 10 23 5M163 81l26-6 28 1 31 4m-40-9 17 1"/>
@@ -593,6 +603,14 @@ try{
 S.facing??=[0,1]
 S.zoom??=1
 S.steps??=0
+S.clock??=S.t
+function updateClock(){
+  const minutes=480+Math.floor(S.clock)*10,h=Math.floor(minutes/60)%24
+  $('day').textContent=(1+Math.floor(minutes/1440))+'일차'
+  $('hour').textContent=String(h).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')
+  $('sun').textContent=h>=6&&h<18?'☀':'☾'
+}
+updateClock()
 function faceTile(n){
   if(dist(S.p,n)===1)S.facing=[X(n)-X(S.p),Y(n)-Y(S.p)]
 }
@@ -663,6 +681,7 @@ const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.ge
 let selected=null
 $('bag').innerHTML=ico('bag',36)
 function openBag(k){
+ $('saltInfo').hidden=true
  clearDirections();stopWork();balanceFood()
  selected=k&&quantity(k)?k:null
  drawBag()
@@ -716,19 +735,27 @@ function toggleThirst(){
 }
 function saltPrompt(open){
   if(open&&!$('thirstInfo').hidden)toggleThirst()
+  if(open&&S.thirst&&!has('rod'))say('갈증이 가실 때까지 바닷물을 마실 수 없습니다')
   $('saltInfo').hidden=!open
   updateEffects()
 }
 function updateEffects(){
-  const available=!S.thirst&&shoreTile()!==undefined&&!path.length&&!gathering&&!place&&opening===null&&!S.fallen
+  const available=(!S.thirst||has('rod'))&&shoreTile()!==undefined&&!path.length&&!gathering&&!place&&opening===null&&!S.fallen
   if(!available)$('saltInfo').hidden=true
-  $('salt').hidden=!available||!$('saltInfo').hidden
+  $('drinkHere').hidden=!!S.thirst
+  $('saltCost').hidden=!!S.thirst
+  $('fishHere').hidden=!has('rod')
+  $('waterQuestion').textContent=S.thirst?'갈증이 가실 때까지 마실 수 없습니다.':'바닷물을 마실까요?'
   $('effects').hidden=!S.thirst
   if(S.thirst){
     const seconds=Math.ceil(30-S.thirst.elapsed)
     $('saltSeconds').textContent=seconds
     $('remaining').textContent=seconds+'초 남음'
   }else if(!$('thirstInfo').hidden)toggleThirst()
+}
+function fishHere(){
+  if(!has('rod')||shoreTile()===undefined||path.length||gathering)return
+  saltPrompt(false);fishing=true;target=S.p;arrive()
 }
 function drinkSea(){
   const shore=shoreTile()
@@ -807,9 +834,9 @@ html+=card('port','상선단 Lv.'+S.fleet,'분당 50 주화씩 증가<br>'+cost(
 jobs.forEach((k,j)=>html+=card(k,roles[j]+' Lv.'+S.lv[j],cost(upgrade(j)),'연구','trade('+j+')',can(upgrade(j))))}}
 $('list').innerHTML=html
 $('history').innerHTML='<b>항해 일지</b>';for(let msg of S.log){let p=document.createElement('p');p.textContent=msg;$('history').append(p)}
-$('tools').innerHTML=['build','cook'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':[['먹기','ration'],['마시기',4],['낚시','rod']].map(([s,k],j)=>'<button onclick="use('+j+')">'+ico(k,23)+s+' <kbd>'+(j+1)+'</kbd></button>').join('')
+$('tools').innerHTML=['build','cook'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
 }
-function cancel(){waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
+function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
 function make(k){let [name,,c]=recipes[k];if(!can(c))return say('재료가 부족합니다');cancel();started=true
 if(!buildTimes[k]){pay(c);S.gear[k]=true;say(name+' 제작 완료',true);if(k==='pick')tab=1}
 else{place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
@@ -982,39 +1009,51 @@ function observe(){
   if(!visible.has(hover)||!m[hover]?.k)$('tip').hidden=true
 }
 if(blocked(map()[S.p]?.k))S.p=home
-function route(n,start=S.p){
-  if(!(n in memory())||!(start in memory()))return null
-  const m=map(),seen=memory(),chop=!!duration[seen[n]]||seen[n]==='fire'||!!place
+let seaTarget=null
+function route(n,start=S.p,water=false){
+  const seen=memory(),m=map()
+  if(!(n in seen)||!(start in seen))return null
+  const chop=!!duration[seen[n]]||seen[n]==='fire'||!!place
   const queue=[start],prev={[start]:null}
+  let best=null,score=Infinity
   for(const tile of queue){
-    if(chop?dist(tile,n)===1:tile===n){
-      const steps=[]
-      for(let p=tile;p!==start;p=prev[p])steps.unshift(p)
-      return steps
-    }
+    if(water){
+      // Breadth-first traversal breaks equal shore distances by shortest walk.
+      if(near(tile).some(p=>!m[p])){
+        const distance=(X(n)-X(tile))**2+(Y(n)-Y(tile))**2
+        if(distance<score){score=distance;best=tile}
+        if(score===1)break
+      }
+    }else if(chop?dist(tile,n)===1:tile===n){best=tile;break}
     for(const p of near(tile)){
       if(!m[p]||!(p in seen)||p in prev||blocked(seen[p]))continue
       prev[p]=tile;queue.push(p)
     }
   }
-  return null
+  if(best===null)return null
+  const steps=[]
+  for(let p=best;p!==start;p=prev[p])steps.push(p)
+  return steps.reverse()
 }
 function go(n){
   clearDirections()
   if(!(n in memory()))return say('먼저 가까이 이동해 탐험하세요')
   if(place&&!visible.has(n))return say('시야 안에서만 건설할 수 있습니다')
-  if(!map()[n])return say('섬 안의 타일을 선택하세요')
+  const water=!map()[n]
+  if(water&&place)return say('섬 안의 타일을 선택하세요')
 
   if(place&&map()[n].k)return say('빈 땅에만 지을 수 있습니다')
   if(memory()[n]==='boulder')return say('큰 바위는 지나갈 수 없습니다')
   if(gathering?.n===n)return
   // Preserve the active step and its interpolation when redirecting.
   const committed=path[0]
-  const steps=route(n,committed??S.p)
+  const steps=route(n,committed??S.p,water)
   if(!steps){fishing=false;return say('다른 길을 탐색하거나 야자수를 베세요')}
+  $('saltInfo').hidden=true
+  seaTarget=water?n:null
   stopWork();gathering=null;follow=true;
   if(committed!==undefined)steps.unshift(committed)
-  manual=false;path=steps;target=n;started=true;updateEffects()
+  manual=false;path=steps;target=water?(steps.at(-1)??S.p):n;started=true;updateEffects()
   if(!path.length)arrive()
 }
 var fishing=false
@@ -1026,7 +1065,13 @@ if(!canConsume('water'))return say('수분이 충분합니다')
 consume('water')}
 function arrive(){
 let n=target;target=null;let a=map()[n],k=a.k
-if(place||k==='fire'){
+if(seaTarget!==null){
+  const water=seaTarget;seaTarget=null;fishing=false
+  const edge=near(S.p).filter(p=>!map()[p]).sort((a,b)=>dist(a,water)-dist(b,water))[0]
+  if(edge!==undefined){faceTile(edge);saltPrompt(true)}
+  return
+}
+if(!fishing&&(place||k==='fire')){
   const action=place?'build':'cook'
   if(dist(n,S.p)!==1||place&&k){cancel();return say('옆 칸에서 작업할 수 없습니다')}
   if(action==='cook'&&!S.food.raw)return say('낚시로 안 익힌 물고기를 먼저 얻으세요')
@@ -1094,7 +1139,12 @@ function finishGather(){
   }
   render()
 }
-function tick(dt){if(!started||modal.open||document.hidden||opening!==null)return
+function tick(dt){
+if(modal.open||document.hidden||opening!==null)return
+const previous=Math.floor(S.clock)
+S.clock+=dt
+if(Math.floor(S.clock)!==previous)updateClock()
+if(!started)return
 if(S.v[0]<=0)return collapse()
 tickThirst(dt)
 if(waterPose&&(path.length||gathering||(waterPose.time+=dt)>=waterPose.total))waterPose=null
@@ -1114,9 +1164,9 @@ while(path.length&&travel>=stride){
   travel-=stride;faceTile(path[0]);S.p=path.shift();foot=-foot;recordStep();observe()
   stepSound(ground(map()[S.p]))
   if(path.some(p=>blocked(memory()[p]))){
-    const revised=route(target)
+    const revised=route(seaTarget??target,S.p,seaTarget!==null)
     if(!revised){cancel();say('장애물로 길이 막혔습니다');break}
-    path=revised
+    path=revised;if(seaTarget!==null)target=path.at(-1)??S.p
   }
   if(!path.length){
     if(manual){
@@ -1328,7 +1378,7 @@ if(opening!==null&&opening<4.8)wakePose();else person(S.p,'hero')
 let open=tiles.filter(n=>!m[n].k&&n!==home)
 for(let i=0;i<Math.min(12,S.pop,open.length);i++){let n=open[(i*23)%open.length],b=near(n).find(a=>open.includes(a)&&a!==S.p);if(n===S.p||!b||!visible.has(n)||!visible.has(b))continue;let f=(1+Math.sin(S.t*1.3+i))/2;sprite('npc',sx(n)+s/2+(sx(b)-sx(n))*f,sy(n)+s*.9+(sy(b)-sy(n))*f,s*.94)}
 if(place&&visible.has(hover)&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
-let night=Math.max(0,-Math.cos((S.t/240-1/6)*Math.PI*2));box(0,0,W,H,'rgba(18,19,77,'+night*.31+')');fogMask(view);workBar();drawGains()
+let night=Math.max(0,-Math.cos((S.clock/144-1/6)*Math.PI*2));box(0,0,W,H,'rgba(18,19,77,'+night*.31+')');fogMask(view);workBar();drawGains()
 }
 function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='fire'?'모닥불 · 물고기 굽기 6초':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
 sea.oncontextmenu=e=>e.preventDefault()
@@ -1376,6 +1426,7 @@ function nextDirection(){
 }
 function pressDirection(source,key){
   if(modal.open||held.has(source))return
+  seaTarget=null;$('saltInfo').hidden=true
   held.set(source,key)
   stopWork();gathering=null;fishing=false;place='';moving=null
   if(path.length){
