@@ -178,6 +178,15 @@ function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
 // Work poses use the same 40-unit skeleton as walking. Hands and tools
 // share a grip point, while the feet stay planted beneath the hips.
+const chopContact=.66
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function axeSwing(f){
+  // Draw back slowly, accelerate through the cut, then recoil.
+  if(f<.46)return .38*Math.cos(f/.46*Math.PI/2)**2
+  if(f<chopContact)return ((f-.46)/(chopContact-.46))**2
+  const u=(f-chopContact)/(1-chopContact)
+  return .38+.62*(1-u)**2+.08*Math.sin(u*4*Math.PI)*(1-u)**2
+}
 function workPose(job,dx,dy){
   const {action:k,time,total}=job
 
@@ -193,8 +202,8 @@ function workPose(job,dx,dy){
   }else if(k==='build'){
     Object.assign(pose,{bend:2+4*contact,lean:dx*(.08+.45*contact),x:side*(7+5*contact),y:15+contact*(12+dy*6),angle:-1.45+contact*(1.7+.9*dy)})
   }else if(k==='tree'){
-    const hit=Math.cos(phase*Math.PI)**6
-    Object.assign(pose,{bend:2*hit,lean:dx*(hit*.5-.16),x:side*(8+(dx?5:1)*hit),y:15+hit*(8+dy*6),angle:dy<0?-.22-hit*1.44:-1.38+hit*(1.46+dy*1.07)})
+    const hit=axeSwing(phase)
+    Object.assign(pose,{contact:hit,bend:3*hit,lean:dx*(hit*.76-.26),x:side*(4+10*hit),y:12+hit*12,angle:-1.94+hit*2.09})
   }else if(k==='fish'){
     const reel=Math.max(0,1-(total-time)/.72)
 
@@ -210,7 +219,7 @@ function workPose(job,dx,dy){
     // In front/back views project the reach into depth instead of stretching arms sideways.
     const front=dy>0, strike=k==='tree'||k==='build', two=k==='wreck'
     const down=two?1-pose.pull:1-lift
-    const reach=strike?contact:k==='fish'?1-pose.reel:k==='cook'?.45+.16*contact:down
+    const reach=strike?pose.contact:k==='fish'?1-pose.reel:k==='cook'?.45+.16*contact:down
     pose.dip=reach
     pose.bend=1+reach*(strike?2:k==='fish'?1:4)
     pose.lean=(two?0:.055)*Math.sin(phase*2*Math.PI)
@@ -221,6 +230,13 @@ function workPose(job,dx,dy){
       pose.x=front?10-5*reach:13-reach
       pose.y=shoulder+(front?11*reach-2:-3-4*reach)
       pose.angle=front?-.92+2.32*reach:-.34-1.23*reach
+      if(k==='tree'){
+        pose.lean=.14-.24*reach
+        pose.bend=2*reach
+        pose.x=10-6*reach
+        pose.y=front?14+15*reach:21-9*reach
+        pose.angle=front?-1.25+2.78*reach:.35-2.05*reach
+      }
     }else if(k==='fish'||k==='cook'){
       pose.x=front?3:10
       pose.y=shoulder+(front?6:-4)+(k==='fish'?-pose.reel*5:contact)
@@ -1123,7 +1139,9 @@ if(fishing||duration[k]){
   if(action==='tree'&&!has('axe'))return say('돌 도끼가 필요합니다')
   if(action==='fish'&&S.t<(S.fishAt||0))return say('낚시 대기 '+Math.ceil(S.fishAt-S.t)+'초')
   gathering={n,action,time:0,total:duration[action],nextSound:workInterval[action]}
-  collectSound(action);updateEffects()
+  if(action==='tree')gathering.nextSound=chopContact*workInterval.tree
+  else collectSound(action)
+  updateEffects()
   return
 }
 if(n!==S.p)return say('목표가 바뀌었습니다')
@@ -1359,7 +1377,8 @@ function drawGains(){
 }
 function workBar(){
   if(!gathering)return
-  const {n,action,time,total}=gathering,x=sx(S.p)+size/2,y=sy(S.p)-size*.5
+  const {n,action,time,total}=gathering,x=sx(S.p)+size/2
+  const y=action==='tree'&&S.facing[1]<0?sy(S.p)+size+34:sy(S.p)-size*.5
   const caption={build:'건설',cook:'물고기 굽기',rope:'끈 줍기',tree:'벌목',bush:'열매 채집',rock:'돌 줍기',wreck:'나무 파편 수집',fish:'낚시'}[action]
   ctx.save()
   ctx.strokeStyle='#ffd078';ctx.lineWidth=2;ctx.strokeRect(sx(n)+2,sy(n)+2,size-4,size-4)
@@ -1367,6 +1386,25 @@ function workBar(){
   ctx.fillStyle='#fff4cf';ctx.font='bold 13px sans-serif';ctx.textAlign='center'
   ctx.fillText(caption+'  '+(total-time).toFixed(1)+'초',x,y-10,112)
   box(x-56,y-4,112,5,'#415861');box(x-56,y-4,112*time/total,5,'#ffd078')
+  ctx.restore()
+}
+function drawWoodChips(job){
+  const elapsed=job.time/workInterval.tree-chopContact
+  if(elapsed<0||reducedMotion.matches)return
+  const f=(elapsed%1)*workInterval.tree/.4
+  if(f>=1)return
+  const [dx,dy]=S.facing,s=size
+  ctx.save()
+  ctx.translate(sx(job.n)+s*(.45-.09*dx),sy(job.n)+s*(.65-.24*dy))
+  ctx.globalAlpha=1-f*f
+  for(let i=0;i<8;i++){
+    const speed=.45+(i*7%5)*.15
+    const x=(i%2?1:-1)*speed*f*.62-dx*f*.17
+    const y=f*(1.15*f-.72-(i*3%7)*.14)
+    ctx.save();ctx.translate(x*s,y*s);ctx.rotate(i+f*(i%2?6:-7))
+    box(-s*.05,-s*.022,s*.1,s*.044,i%3?'#ffda89':'#a55e30')
+    ctx.restore()
+  }
   ctx.restore()
 }
 function draw(t){
@@ -1397,7 +1435,14 @@ if(k){
     const pull=Math.sin(Math.PI*Math.min(1,phase*1.4))**2
     const shake=Math.sin(phase*26)*Math.exp(-phase*8)
     ctx.translate(x+s*.5,y+s*.88)
-    if(k==='tree'||k==='bush')ctx.rotate(shake*(k==='tree'?.11:.22))
+    if(k==='bush')ctx.rotate(shake*.22)
+    if(k==='tree'&&!reducedMotion.matches){
+      const age=Math.max(0,gathering.time/workInterval.tree-chopContact)%1
+      const fall=Math.max(0,1-(gathering.total-gathering.time)/.4)
+      const direction=S.facing[0]||-S.facing[1]
+      ctx.rotate(direction*(.23*Math.sin(age*32)*Math.exp(-age*8)+1.48*fall**2))
+      ctx.globalAlpha=1-fall**5
+    }
     if(k==='wreck')ctx.translate(-S.facing[0]*s*.14*pull,-s*.08*pull)
     if(k==='rock'||k==='rope')ctx.translate(0,-s*.045*pull)
     ctx.translate(-x-s*.5,-y-s*.88)
@@ -1423,6 +1468,7 @@ if(gathering?.action==='cook'){
  }
 }
 if(opening!==null&&opening<4.8)wakePose();else person(S.p,'hero')
+if(gathering?.action==='tree')drawWoodChips(gathering)
 let open=tiles.filter(n=>!m[n].k&&n!==home)
 for(let i=0;i<Math.min(12,S.pop,open.length);i++){let n=open[(i*23)%open.length],b=near(n).find(a=>open.includes(a)&&a!==S.p);if(n===S.p||!b||!visible.has(n)||!visible.has(b))continue;let f=(1+Math.sin(S.t*1.3+i))/2;sprite('npc',sx(n)+s/2+(sx(b)-sx(n))*f,sy(n)+s*.9+(sy(b)-sy(n))*f,s*.94)}
 if(place&&visible.has(hover)&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
