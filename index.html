@@ -97,12 +97,15 @@ aside button:hover,#modal button:hover{filter:brightness(1.13)}
 #clock{border:1px solid #bc9655;box-shadow:inset 0 0 0 3px #10262c,inset 0 0 0 4px #d9b37047;background:#112e36;padding:8px 16px;border-radius:7px}
 #sun{font-size:23px;color:#ffce70}#day{color:#ffe3aa}#hour{font:bold 21px monospace;color:#fff4da}
 #bag{position:absolute;right:18px;bottom:18px;width:82px;height:82px;background:linear-gradient(#245056,#102a31);border:2px solid #c69e5c}
+#run{right:18px;bottom:110px;width:82px;padding:10px 0;white-space:nowrap}
+#run[aria-pressed=true]{background:#ffd37f;color:#203539;border-color:#fff1bd;box-shadow:inset 0 0 0 2px #a27135}
 #bag img{width:88%;height:auto}
 #tools:empty{display:none}
 #locate{bottom:18px!important}
 @media(max-width:760px),(pointer:coarse){
  #bag{width:61px;height:61px;bottom:10px;right:10px}
- #locate{bottom:80px!important}
+ #run{right:10px;bottom:79px;width:61px;padding:8px 0;font-size:13px}
+ #locate{bottom:124px!important}
  #pad{bottom:10px}
  #clock{padding:5px 10px;gap:6px}#hour{font-size:17px}#sun{font-size:18px}
  #tools{bottom:14px;max-width:calc(100% - 150px)}
@@ -155,7 +158,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 <b id="waterQuestion">바닷물을 마실까요?</b><br>
 <span id="saltCost"><span style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small></span>
 <div class="row"><button onclick="saltPrompt(false)">취소</button><button id="fishHere" onclick="fishHere()">낚시</button><button id="drinkHere" class="risk" onclick="drinkSea()">마시기</button></div></div>
-<div class="panel row" id="location"></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
+<div class="panel row" id="location"></div><button class="panel" id="run" aria-pressed="false" onclick="toggleRun()">달리기</button><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
 <small style="display:block;color:#604c34;margin-top:12px">파도 소리 · <a style="color:inherit" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:NausetBeach.ogg">NausetBeach — Groov3</a> · <a style="color:inherit" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> (발췌·음향 보정·반복 편집)</small>
 <svg class="etch" viewBox="0 0 320 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M7 84q52-5 86 0t75-1 144 0M28 92h65m17 0h39m32-1h102M57 99h18m9 1h46m92-1h29M109 107h50m24-1h22"/>
@@ -673,6 +676,7 @@ try{
 S.facing??=[0,1]
 S.zoom??=1
 S.steps??=0
+S.runSteps??=0
 S.clock??=S.t
 function updateClock(){
   const minutes=480+Math.floor(S.clock)*10,h=Math.floor(minutes/60)%24
@@ -876,11 +880,12 @@ function renderVitals(){
   $('bars').classList.toggle('urgent',hunger<=20||water<=20)
   $('injury').style.opacity=Math.max(0,Math.min(1,(100-health)/100))
   $('bars').innerHTML=S.v.map((v,i)=>'<div class="row"><b style="color:'+['#ff7972','#ffc667','#65d6ff'][i]+'">'+['♥','◆','●'][i]+'</b>'+['체력','허기','수분'][i]+'<div class="track"><i style="background:'+['#ff7972','#ffc667','#65d6ff'][i]+';width:'+v+'%"></i></div><span>'+Math.ceil(v)+'</span></div>').join('')
-  $('bars').innerHTML+='<small style="display:block;text-align:center;white-space:nowrap;font-size:11px" title="5칸마다 허기 −1, 수분 −2">이동 '+S.steps+' / 5 <span style="color:#ffca70">허기 −1</span> <span style="color:#74d9ff">수분 −2</span></small>'
+  $('bars').innerHTML+='<small style="display:block;text-align:center;white-space:nowrap;font-size:11px">이동 '+(running?S.runSteps+' / 3':S.steps+' / 5')+' <span style="color:#ffca70">허기 −1</span> <span style="color:#74d9ff">수분 −2</span></small>'
 }
 function recordStep(){
-  if(++S.steps>=5){
-    S.steps=0
+  const counter=running?'runSteps':'steps'
+  if(++S[counter]>=(running?3:5)){
+    S[counter]=0
     S.v[1]=Math.max(0,S.v[1]-1)
     S.v[2]=Math.max(0,S.v[2]-2)
   }
@@ -944,7 +949,16 @@ if(i===-1)S.r[5]+=100+25*S.order++
 else if(i===-2){S.maps.push(world(S.maps.length));visit(S.maps.length-1);say(names[S.isle]+' 개척 완료',true)}
 else if(i===-3)S.fleet++
 else S.lv[i]++;render()}
-const stride=.58
+const walkStride=.58
+let running=false,stride=walkStride
+function toggleRun(){
+  const progress=travel/stride
+  running=!running
+  stride=walkStride/(running?1.75:1)
+  travel=progress*stride
+  $('run').setAttribute('aria-pressed',String(running))
+  renderVitals()
+}
 // Kenney CC0: https://kenney.nl/assets/impact-sounds and https://kenney.nl/assets/rpg-audio
 const samples={},lastClip={}
 async function loadSamples(files){
@@ -1726,7 +1740,7 @@ function rescuePlayer(){
   S.r=S.r.map(retained)
   for(const k in foods)S.food[k]=retained(S.food[k])
   S.r[3]=Object.values(S.food).reduce((sum,v)=>sum+v,0)
-  S.v=[80,55,55];S.steps=0;S.p=home;S.facing=[0,1];S.thirst=null
+  S.v=[80,55,55];S.steps=S.runSteps=0;S.p=home;S.facing=[0,1];S.thirst=null
   delete S.fallen
   S.log.unshift('구조되어 깨어났습니다 · 자원 80% 손실')
   S.log=S.log.slice(0,5)
