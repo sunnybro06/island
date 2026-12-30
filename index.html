@@ -922,50 +922,56 @@ function ground(a){
   if(a.k==='bush'||a.k==='bare')return 'brush'
   return a.s?'sand':'grass'
 }
-function soundKit(bus,pitch){
-  const now=audioCtx.currentTime
-  function burst(delay,length,freq,q,volume,grain=0){
-    const rate=audioCtx.sampleRate, buf=audioCtx.createBuffer(1,Math.ceil(rate*length),rate)
-    const samples=buf.getChannelData(0)
-    let grit=1
-    for(let i=0;i<samples.length;i++){
-      const f=i/samples.length
-      if(i%100===0)grit=1-grain*Math.random()
-      samples[i]=(Math.random()*2-1)*grit*Math.min(1,i/(rate*.005))*(1-f)**2
-    }
-    const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),amp=audioCtx.createGain()
-    src.buffer=buf;src.playbackRate.value=pitch
-    filter.type='bandpass';filter.frequency.value=freq*pitch;filter.Q.value=q
-    amp.gain.value=volume
+// Sample different portions of a shared noise bed for each contact.
+let noiseBed
+const range=(lo,hi)=>lo+Math.random()*(hi-lo)
+function soundKit(bus){
+  const ac=audioCtx,now=ac.currentTime,pitch=range(.89,1.1),strength=range(.8,1.04)
+  if(!noiseBed){
+    noiseBed=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
+    const data=noiseBed.getChannelData(0)
+    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  }
+  function layer(delay,len,hz,volume,q=1,attack=.002){
+    const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),amp=ac.createGain()
+    const start=now+delay,end=start+len*range(.86,1.14)
+    src.buffer=noiseBed
+    filter.type='bandpass';filter.frequency.value=hz*pitch*range(.94,1.06);filter.Q.value=q
+    const peak=volume*strength
+    amp.gain.setValueAtTime(0,start)
+    amp.gain.linearRampToValueAtTime(peak,start+attack)
+    amp.gain.exponentialRampToValueAtTime(peak*.12,start+attack+(end-start-attack)*.53)
+    amp.gain.exponentialRampToValueAtTime(.00001,end)
     src.connect(filter).connect(amp).connect(bus)
-    src.start(now+delay)
+    src.start(start,range(0,.9));src.stop(end)
   }
-  function note(delay,length,hz,end,level,wave='sine'){
-    const osc=audioCtx.createOscillator(),amp=audioCtx.createGain(),t=now+delay
-    osc.type=wave
-    osc.frequency.setValueAtTime(hz*pitch,t)
-    osc.frequency.exponentialRampToValueAtTime(end*pitch,t+length)
-    amp.gain.setValueAtTime(0,t)
-    amp.gain.linearRampToValueAtTime(level,t+.005)
-    amp.gain.exponentialRampToValueAtTime(.0001,t+length)
-    osc.connect(amp).connect(bus)
-    osc.start(t);osc.stop(t+length)
+  function scatter(delay,span,count,low,high,level,len=.055){
+    for(let i=0;i<count;i++)layer(delay+span*(i+Math.random())/count,len*range(.5,1.4),range(low,high),level*range(.35,1),range(.8,3),.001)
   }
-  return {burst,note}
+  function thud(t,hz,power){
+    layer(t,.19,hz,power,1.7)
+    layer(t+.003,.095,hz*2.43,power*.42,3)
+  }
+  function leaves(t,power){
+    layer(t,.29,1470,.17*power,.78,.033)
+    scatter(t,.2,7,2000,5700,.12*power,.09)
+  }
+  return {layer,scatter,thud,leaves}
 }
 function stepSound(surface){
   if(S.muted||!master||audioCtx.state!=='running')return
-  const {burst}=soundKit(master,.91+Math.random()*.17+foot*.025)
-  burst(0,.115,135,.85,surface==='sand'?.95:1.45)
+  const {layer,scatter,thud,leaves}=soundKit(master)
+  const toe=range(.047,.09)
+  thud(0,surface==='sand'?122:157,foot>0?.98:.89)
   if(surface==='sand'){
-    burst(.006,.17,1100,.65,.46,.85)
-    burst(.044,.125,4100,1,.16,.95)
+    layer(.004,.21,730,.32,.65,.012)
+    scatter(toe,.12,8,1250,3900,.095)
   }else if(surface==='brush'){
-    burst(0,.21,2300,.75,.36,.8)
-    for(let i=0;i<5;i++)burst(.024*i+Math.random()*.013,.065,3400+Math.random()*3300,1.4,.26,.65)
+    leaves(.005,1)
+    layer(toe,.14,510,.35,.86)
   }else{
-    burst(.004,.105,540,.9,.54,.55)
-    burst(.019,.09,2600,1.25,.15,.88)
+    layer(.01,.13,490,.38,.9,.007)
+    scatter(toe,.068,5,1150,3400,.085)
   }
 }
 const workInterval={build:.75,cook:.84,rope:.68,wreck:.91,tree:1.12,rock:.82,bush:.72,fish:1.27}
@@ -983,48 +989,51 @@ function collectSound(k,done=false){
     workBus=audioCtx.createGain()
     workBus.connect(master)
   }
-  const {burst,note}=soundKit(done?master:workBus,done?1:.94+Math.random()*.12)
-  if(k==='build'){
-    burst(0,.11,590,.8,.58,.45);note(0,.13,225,95,.14,'triangle')
-    if(done)note(.07,.26,660,880,.075)
-  }else if(k==='cook'){
-    burst(0,.58,3400,.9,.095,.85);burst(.14,.18,1900,.85,.11,.8)
-    if(done)note(.04,.21,770,970,.06)
-  }else if(k==='rope'){
-    burst(0,.19,780,.8,.3,.9)
-    burst(.08,.14,1850,1.3,.17,.7)
-    if(done){note(.06,.19,330,150,.085,'triangle');burst(.14,.12,460,.65,.34)}
-  }else if(k==='wreck'){
-    // Splintering boards and a loose metal fastener.
-    burst(0,.26,980,1.2,.38,.93)
-    note(.035,.2,295,166,.085,'triangle')
-    burst(.11,.08,2400,1,.26,.6)
-    if(done){note(.13,.29,1175,1160,.063);note(.21,.32,1760,1760,.037)}
-  }else if(k==='tree'){
-    burst(0,.11,640,1.5,.68,.3)
-    note(0,.17,205,86,.18,'triangle')
-    note(.009,.09,389,253,.07)
-    if(done){
-      burst(.09,.47,1700,.8,.35,.95)
-      burst(.25,.29,195,.65,.95,.2)
-      note(.24,.29,123,63,.15)
+  const {layer,scatter,thud,leaves}=soundKit(done?master:workBus)
+  if(k==='tree'||k==='build'||k==='wreck'){
+    const chop=k==='tree',loose=k==='wreck'
+    thud(0,chop?187:loose?268:318,chop?1.52:.97)
+    layer(0,.07,chop?980:1450,.39,1.65,.001)
+    layer(.004,.123,chop?441:658,.54,7)
+    if(loose||chop)scatter(.014,loose?.17:.075,5,740,3300,.21)
+    if(done&&chop){
+      scatter(.03,.19,9,390,2200,.27,.09)
+      leaves(.09,1.35);leaves(.27,.85)
+      thud(.23,114,1.6)
+    }else if(done){
+      thud(.12,215,.88);scatter(.13,.13,4,560,1850,.16)
     }
   }else if(k==='rock'){
-    burst(0,.105,3100,1.3,.27,.6)
-    note(0,.14,1660,1580,.047);note(.012,.115,2770,2720,.019)
-    burst(.07,.17,680,.9,.25,.95)
-    if(done)for(let i=0;i<3;i++)note(.09+i*.065,.16,720+i*180,670+i*180,.072,'triangle')
-  }else if(k==='bush'){
-    for(let i=0;i<4;i++)burst(i*.054,.14,1900+i*500,.9,.16,.91)
-    if(done){note(.055,.12,395,890,.12);note(.17,.14,580,1260,.085)}
-  }else if(k==='fish'||k==='water'){
-    burst(0,done?.42:.26,1050,.85,done?.34:.18,.77)
-    for(let i=0;i<(done?5:2);i++){
-      const f=320+Math.random()*360
-      note(.055*i,.115,f,f*1.9,.052)
+    layer(0,.064,2300,.26,1.6,.001)
+    layer(0,.092,1360,.42,12)
+    layer(.006,.067,3180,.21,17)
+    scatter(.032,.1,5,520,1900,.15)
+    if(done){
+      const bounce=range(.08,.13)
+      thud(bounce,406,.7)
+      scatter(bounce,.18,6,980,4200,.19)
     }
-    if(done&&k==='fish')burst(.15,.24,2800,.65,.22,.85)
-    if(k==='water')note(.22,.27,880,890,.047)
+  }else if(k==='cook'){
+    layer(0,.78,3150,.071,.85,.04)
+    scatter(.02,.53,11,1100,5600,.105,.036)
+    if(done){layer(.09,.31,1810,.2,.7,.019);thud(.19,285,.51)}
+  }else if(k==='bush'){
+    leaves(0,1.1)
+    if(done){scatter(.07,.1,3,570,1160,.2);thud(.16,205,.62)}
+  }else if(k==='rope'){
+    layer(0,.27,680,.3,.72,.025)
+    scatter(.01,.16,6,970,2300,.115,.08)
+    if(done)thud(.16,152,.82)
+  }else if(k==='fish'||k==='water'){
+    const drink=k==='water'
+    layer(0,.37,drink?510:920,.31,.65,.013)
+    scatter(.01,.23,8,820,3350,.128,.07)
+    for(let i=0;i<(done?5:3);i++){
+      const t=.02+i*range(.05,.084)
+      layer(t,.084,range(370,1250),.48,9,.004)
+    }
+    if(drink){thud(.12,245,.74);thud(.31,188,.6)}
+    else if(done){thud(.135,164,1);scatter(.14,.24,10,1300,4300,.16)}
   }
 }
 S.muted=false
