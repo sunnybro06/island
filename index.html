@@ -116,9 +116,29 @@ aside{min-width:0;overflow-wrap:anywhere}
   #bars.urgent::after{animation:none;opacity:.7}
   #injury{transition:none}
 }
+
+#effects{position:absolute;top:149px;left:18px;z-index:3}
+#effects[hidden],#salt[hidden],#saltInfo[hidden]{display:none}
+#thirst{position:relative;width:42px;height:42px;padding:3px;background:#532c26;border:2px solid #f5ac61;border-radius:5px;box-shadow:0 2px 5px #0009}
+#thirst img,#salt img{image-rendering:pixelated}
+#thirst b{position:absolute;bottom:1px;right:3px;font-size:11px;color:white;text-shadow:1px 1px 2px black}
+#thirstInfo{left:48px;top:0;width:208px;font-size:13px;line-height:1.65;pointer-events:none}
+#salt{left:50%;bottom:96px;transform:translateX(-50%);padding:7px 13px;font-size:13px;white-space:nowrap}
+#saltInfo{left:50%;bottom:96px;transform:translateX(-50%);width:min(310px,92%);z-index:4;text-align:center;line-height:1.6}
+#saltInfo .row{justify-content:center;margin-top:10px}
+#saltInfo small,#thirstInfo small{color:#f9d6aa}
+#saltInfo button{font-size:13px;padding:7px 14px}
+#saltInfo .risk{background:#8e392e;border-color:#ea9763}
+@media(max-width:1050px){#effects{top:133px}}
+@media(max-width:760px){#effects{left:6px;top:98px}#thirst{width:35px;height:35px}#thirstInfo{left:40px}#salt{bottom:52px;font-size:11px;padding:6px 9px}#saltInfo{bottom:52px}#salt img{display:none}}
 </style>
 <div id="opening"><canvas id="cinema"></canvas><button onclick="endOpening()" style="opacity:0">건너뛰기 ›</button></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button></header>
-<main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div class="panel row" id="location"></div><svg class="compass" viewBox="-50 -54 100 104" aria-hidden="true">
+<main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div id="effects" hidden>
+<button id="thirst" aria-label="갈증 효과" aria-expanded="false" onclick="toggleThirst()"></button>
+<div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1</small></div></div>
+<button class="panel" id="salt" hidden onclick="saltPrompt(true)">바닷물 마시기</button>
+<div id="saltInfo" class="panel" hidden><b>바닷물을 마실까요?</b><br><span class="good" style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small><div class="row"><button onclick="saltPrompt(false)">취소</button><button class="risk" onclick="drinkSea()">마시기</button></div></div>
+<div class="panel row" id="location"></div><svg class="compass" viewBox="-50 -54 100 104" aria-hidden="true">
 <g fill="#102c32" stroke="#ceaa6a">
 <circle r="36"/><circle r="32" stroke-dasharray="1 4.027" stroke-width="4"/><circle r="27"/>
 <path d="M-19-19 0-6 19-19 6 0 19 19 0 6 -19 19 -6 0Z" fill="#bc9356"/>
@@ -239,6 +259,12 @@ if(k===6||k==='rope'){
     pen.setLineDash([1.1,1.35]);pen.strokeStyle='#ffdb84';pen.stroke();pen.setLineDash([])
   }
   segment(14,9,17,16,2.5,'#8d572e');segment(14,9,17,16,1.2,'#ffd481')
+}
+if(k==='thirst'){
+ poly('#ffb457',9,1,16,11,15,16,11,19,5,18,2,14,3,10)
+ poly('#ec622e',9,4,14,12,13,16,7,17,4,13)
+ poly('#542721',10,5,7,11,10,12,7,18,13,10,10,10)
+ box(4,11,2,3,'#fff0bf')
 }
 if(k==='bag'){
  box(7,1,6,5,'#f7c173');box(8,2,4,3,d)
@@ -455,6 +481,25 @@ function addRopes(m,level,player){
        (dist(n,home)>4&&seed/2147483647<(a.s?.13:.025)))a.k='rope'
   }
 }
+// Seed compact patches once. Leave starter resources and previously seen tiles alone.
+function addClusters(m,level,seen={}){
+  let seed=37177+level*293
+  const random=()=>((seed=seed*16807%2147483647)/2147483647)
+  const centers=[]
+  for(let attempt=0;attempt<420&&centers.length<32;attempt++){
+    const x=10+Math.floor(random()*108),y=9+Math.floor(random()*86),n=id(x,y)
+    if(!m[n]||m[n].s||n in seen||dist(home,n)<10||centers.some(p=>dist(p,n)<10))continue
+    const k=['tree','bush','tree','rock','rope','tree'][centers.length%6]
+    centers.push(n)
+    const radius=k==='tree'?3:2
+    for(let u=-radius;u<=radius;u++)for(let v=-radius;v<=radius;v++){
+      const p=id(x+u,y+v),tile=m[p]
+      if(!tile||tile.s||tile.k||tile.regen||p in seen||dist(home,p)<7)continue
+      const r=Math.hypot(u,v)
+      if(r<=radius&&random()<(r<1.6?.92:.54))tile.k=k
+    }
+  }
+}
 function world(level){
   const m={}
   let seed=634+level*81
@@ -478,9 +523,10 @@ function world(level){
   }
   for(const [x,y,k] of [[-2,0,'wreck'],[-3,-1,'wreck'],[2,0,'bush'],[-1,-2,'tree'],[0,2,'rock'],[2,2,'boulder'],[2,-2,'rock'],[-2,2,'bush'],[3,-1,'tree']])m[home+x+y*COLS].k=k
   addRopes(m,level)
+  addClusters(m,level)
   return m
 }
-let S={resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,5,4,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
+let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,5,4,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
 let hasPlayer=false
 try{
   // Retire pre-reset game saves without touching other site storage.
@@ -609,7 +655,55 @@ if(!can(projectCost()))return say('건설 자원이 부족합니다')
 pay(projectCost());S.phase++;say('도시 건설 '+S.phase+'단계 완료',true);render()}
 function output(i){return S.workers[i]*(S.lv[i]+Math.floor(S.phase/10))*(i<S.maps.length-1?2:1)}
 const rescue=()=>[0,0,0,8+S.pop*2,5+S.pop],upgrade=i=>[0,S.lv[i]*25,S.lv[i]*18,0,0,S.lv[i]**2*15],voyage=()=>{let n=S.maps.length;return [100*n,500*n,350*n,150*n,120*n,500*n*n]},order=()=>{let c=[0,0,0,0,0];c[S.order%5]=40+10*S.order;return c}
+const shoreTile=()=>near(S.p).find(n=>!map()[n])
+$('thirst').innerHTML=ico('thirst',31)+'<b id="saltSeconds"></b>'
+function toggleThirst(){
+  $('thirstInfo').hidden=!$('thirstInfo').hidden
+  $('thirst').setAttribute('aria-expanded',String(!$('thirstInfo').hidden))
+}
+function saltPrompt(open){
+  if(open&&!thirstInfo.hidden)toggleThirst()
+  $('saltInfo').hidden=!open
+  updateEffects()
+}
+function updateEffects(){
+  const available=shoreTile()!==undefined&&!path.length&&!gathering&&!place&&opening===null&&!S.fallen
+  if(!available)$('saltInfo').hidden=true
+  $('salt').hidden=!available||!$('saltInfo').hidden
+  $('effects').hidden=!S.thirst
+  if(S.thirst){
+    const seconds=Math.ceil(30-S.thirst.elapsed)
+    $('saltSeconds').textContent=seconds
+    $('remaining').textContent=seconds+'초 남음'
+  }else if(!$('thirstInfo').hidden)toggleThirst()
+}
+function drinkSea(){
+  const shore=shoreTile()
+  if(shore===undefined||path.length||gathering||place||modal.open||opening!==null)return
+  started=true;faceTile(shore)
+  waterPose={action:'water',time:0,total:.92}
+  collectSound('water',true)
+  const before=S.v[2]
+  S.v[2]=Math.min(100,before+20)
+  S.v[0]=Math.max(0,S.v[0]-20)
+  S.thirst={elapsed:0}
+  saltPrompt(false)
+  if(!S.v[0])return collapse()
+  showGain(S.p,'수분 +'+Math.round(S.v[2]-before),'체력 −20')
+  renderVitals();save()
+}
+function tickThirst(dt){
+  if(!S.thirst)return
+  const old=S.thirst.elapsed
+  const elapsed=Math.min(30,old+dt)
+  const drain=Math.floor(elapsed/2)-Math.floor(old/2)
+  S.thirst.elapsed=elapsed
+  if(drain)S.v[2]=Math.max(0,S.v[2]-drain)
+  if(elapsed>=30)S.thirst=null
+  if(drain||Math.floor(old)!==Math.floor(elapsed))renderVitals()
+}
 function renderVitals(){
+  updateEffects()
   const [health,hunger,water]=S.v
   $('bars').classList.toggle('urgent',hunger<=20||water<=20)
   $('injury').style.opacity=Math.max(0,Math.min(1,(100-health)/100))
@@ -805,6 +899,7 @@ function collectSound(k,done=false){
 S.muted=false
 // Store last observed objects separately from the live island.
 S.fog??={}
+if(!S.clusterVersion){S.maps.forEach((m,j)=>addClusters(m,j,S.fog[j]));S.clusterVersion=1}
 const sight=5,visible=new Set()
 const memory=()=>S.fog[S.isle]??={}
 function clearRay(dx,dy){
@@ -866,7 +961,7 @@ function go(n){
   if(!steps){fishing=false;return say('다른 길을 탐색하거나 야자수를 베세요')}
   stopWork();gathering=null;follow=true;
   if(committed!==undefined)steps.unshift(committed)
-  manual=false;path=steps;target=n;started=true
+  manual=false;path=steps;target=n;started=true;updateEffects()
   if(!path.length)arrive()
 }
 var fishing=false
@@ -895,7 +990,7 @@ if(fishing||duration[k]){
   if(action==='tree'&&!has('axe'))return say('돌 도끼가 필요합니다')
   if(action==='fish'&&S.t<(S.fishAt||0))return say('낚시 대기 '+Math.ceil(S.fishAt-S.t)+'초')
   gathering={n,action,time:0,total:duration[action],nextSound:workInterval[action]}
-  collectSound(action)
+  collectSound(action);updateEffects()
   return
 }
 if(n!==S.p)return say('목표가 바뀌었습니다')
@@ -946,7 +1041,9 @@ function finishGather(){
   }
   render()
 }
-function tick(dt){if(!started||modal.open||document.hidden)return
+function tick(dt){if(!started||modal.open||document.hidden||opening!==null)return
+if(S.v[0]<=0)return collapse()
+tickThirst(dt)
 if(waterPose&&(path.length||gathering||(waterPose.time+=dt)>=waterPose.total))waterPose=null
 for(let j=gains.length-1;j>=0;j--)if((gains[j].age+=dt)>=1.6)gains.splice(j,1)
 if(gathering){
@@ -989,7 +1086,7 @@ for(const m of S.maps)for(const [n,a] of Object.entries(m)){
 }
 S.v[0]=Math.min(100,S.v[0]+(Math.min(...S.v.slice(1))<=0?-1:0.4))
 if(S.pop>=3&&S.r[3]>S.pop&&S.r[4]>S.pop){if(S.v[1]<40){const k=['crop','ration','berries','coconut','grilled'].find(k=>S.food[k]);if(k)consume(k,true)}if(S.v[2]<45)consume('water',true)}
-if(S.v[0]<=0){S.r=S.r.map(v=>Math.floor(v*.9));S.v=[80,55,55];S.steps=0;S.p=home;centerCamera();cancel();say('구조되어 깨어났습니다 · 자원 10% 손실',true)}
+if(S.v[0]<=0)return collapse()
 if(t%12===0)S.workers.forEach((v,i)=>{if(i===0&&S.r[3]&&S.r[4])S.r[6]+=v;if(i===3)gainFood('crop',output(3));else if(i===4||S.r[3]&&S.r[4])S.r[i]+=output(i)})
 if(t%120===0)for(let i of [3,4])S.r[i]=Math.max(0,S.r[i]-S.pop)
 if(t%60===0)S.r[5]+=S.fleet*50
@@ -1245,6 +1342,7 @@ for(const btn of $('pad').querySelectorAll('button')){
 }
 onkeydown=e=>{
 if(opening!==null){e.preventDefault();if(['Escape','Space','Enter'].includes(e.code))endOpening();return}
+if(e.key==='Escape'&&!$('saltInfo').hidden){saltPrompt(false);return}
 if(e.code==='KeyB'&&!e.repeat){if(modal.open)modal.close();else openBag();return}
 if(modal.open)return;
 if(directions[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -1255,16 +1353,36 @@ if(directions[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
 if(e.code==='KeyC')centerCamera();if(e.key==='Escape')cancel();if(['1','2','3'].includes(e.key))use(+e.key-1);if(e.key===' '){e.preventDefault();openBag()}}
 onresize=resize;onpagehide=save;document.onvisibilitychange=()=>{if(document.hidden){stopWork();held.clear();queuedKey=null}save()}
 
-let opening=0
+let opening=0,falling=false
 const curtain=$('opening'),film=$('cinema'),screenPen=film.getContext('2d')
 const ease=(t,a,b)=>{const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2*f)}
+function collapse(){
+  if(opening!==null)return
+  S.fallen=true
+  gains.length=0;drag=null;hover=null;$('tip').hidden=true;$('toast').hidden=true
+  cancel();centerCamera();save()
+  falling=true;opening=6.1
+  curtain.style.opacity=0
+  document.body.append(curtain)
+  drawOpening()
+}
+function rescuePlayer(){
+  if(!S.fallen)return
+  S.r=S.r.map(v=>Math.floor(v*.9))
+  S.v=[80,55,55];S.steps=0;S.p=home;S.facing=[0,1];S.thirst=null
+  delete S.fallen
+  S.log.unshift('구조되어 깨어났습니다 · 자원 10% 손실')
+  S.log=S.log.slice(0,5)
+  centerCamera();render()
+}
 function endOpening(){
  if(opening===null)return
+ if(falling){opening=0;return}
  opening=null;curtain.remove()
- save()
+ updateEffects();save()
  draw(S.t)
 }
-if(hasPlayer){opening=null;curtain.remove()}
+if(S.fallen){rescuePlayer()}else if(hasPlayer){opening=null;curtain.remove()}
 function wakePose(){
  const t=opening,s=size,rise=ease(t,2.2,3.35),stand=ease(t,3.5,4.8)
  const angle=1.53-.64*rise-.89*stand
@@ -1303,13 +1421,17 @@ function drawOpening(){
  c.drawImage(sea,(w-W*zoom)/2+(r.left+W/2-w/2)*out,(h-H*zoom)/2+(r.top+H/2-h/2)*out,W*zoom,H*zoom)
  c.restore()
  curtain.style.opacity=1-ease(t,5.55,6.1)
- curtain.querySelector('button').style.opacity=ease(t,.65,1.3)
+ curtain.querySelector('button').style.opacity=falling?0:ease(t,.65,1.3)
+ curtain.querySelector('button').disabled=falling
 }
 function frame(ms){
  const dt=Math.min(.25,(ms-last)/1000)
  if(ms-last>14){
    if(opening!==null){
-     if(!document.hidden)opening+=last?dt:0
+     if(!document.hidden&&last)opening+=falling?-dt*1.6:dt
+     if(falling&&opening<=0){
+       opening=0;falling=false;rescuePlayer()
+     }
      draw(ms/1000);drawOpening()
      if(opening>=6.1)endOpening()
    }else{tick(dt);draw(ms/1000)}
@@ -1319,6 +1441,7 @@ function frame(ms){
 }
 resize();render();requestAnimationFrame(frame)
 </script></html>
+
 
 
 
