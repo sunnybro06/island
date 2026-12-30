@@ -37,7 +37,7 @@ dialog .row{flex-wrap:wrap}
 @media(max-width:760px){header{height:60px}main{height:calc(100dvh - 60px)}#bag{width:44px;height:44px}#modal{padding:14px}.bagLayout{grid-template-columns:1fr;gap:12px}#slots{grid-template-columns:repeat(5,1fr);gap:5px}#detail{min-height:0;padding:12px}#detail img{float:left;width:58px;height:58px;margin:0 12px 4px 0}#detail .effects{clear:both}#meters{margin:8px 0 12px}#slots b{font-size:11px}}
 #opening{position:fixed;inset:0;background:black;z-index:1000;touch-action:none}
 #opening canvas{width:100%;height:100%;display:block}
-#opening button{position:absolute;right:4%;bottom:6%;font-size:12px;background:#102532bc;color:#fff}
+
 
 /* Brass instruments, stained timber and a paper logbook. */
 :root{--ink:#392918;--rule:#a28250;--brass:#d3ad68;--paper:radial-gradient(ellipse at 52% 35%,#fff4d4a6,transparent 79%),repeating-linear-gradient(82deg,#a16d2510 0 1px,transparent 1px 5px),#ebd2a0;--wood:repeating-linear-gradient(176deg,#170b061c 0 2px,transparent 2px 7px),linear-gradient(#633d2b,#3c251d);--navy:#112e36}
@@ -46,7 +46,7 @@ header{background:var(--wood);border:0;border-bottom:3px solid #b89353;box-shado
 header strong,#bagTitle,h2,#history>b,.chapter,nav button,.recipeText>b{font-family:Batang,"Malgun Gothic",serif;font-weight:900}
 header strong{font-size:26px;letter-spacing:3px;text-shadow:0 2px #20140b}
 #logo{border-radius:50%;outline:2px solid var(--brass);outline-offset:2px;background:#102431;margin-right:8px}
-#bag,#pad button,.tools button,button.panel,.panel,#opening button{background-color:var(--navy);border:1px solid #bc9655;color:#fff0cc;border-radius:6px;box-shadow:inset 0 0 0 3px #10262c,inset 0 0 0 4px #d9b37047,0 3px 0 #100f0b77}
+#bag,#pad button,.tools button,button.panel,.panel{background-color:var(--navy);border:1px solid #bc9655;color:#fff0cc;border-radius:6px;box-shadow:inset 0 0 0 3px #10262c,inset 0 0 0 4px #d9b37047,0 3px 0 #100f0b77}
 #bag{background:var(--navy);border-radius:12px}
 .panel{background:linear-gradient(120deg,#163d41fa,#112b34fa)}
 .bars{width:204px;padding:14px 16px}.bars span{font-variant-numeric:tabular-nums}
@@ -150,7 +150,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 #saltInfo{bottom:24px}#saltInfo .row{gap:6px}
 @media(max-width:760px),(pointer:coarse){#saltInfo{bottom:50%;transform:translate(-50%,50%)}#saltInfo button{padding:8px 10px}#tools{left:55%}}
 </style>
-<div id="opening"><canvas id="cinema"></canvas><button onclick="endOpening()" style="opacity:0">건너뛰기 ›</button></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div></header>
+<div id="opening"><canvas id="cinema"></canvas></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div></header>
 <main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div id="effects" hidden>
 <button id="thirst" aria-label="갈증 효과" aria-expanded="false" onclick="toggleThirst()"></button>
 <div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 다시 마실 수 있습니다.</small></div></div>
@@ -529,7 +529,7 @@ if(dx){
  pen.save()
  if(dx<0){pen.translate(40,0);pen.scale(-1,1)}
  box(19,10,10,7,skin);box(21,15,7,4,skin);box(19,10,10,2,shade)
- box(22,12,7,4,"#ffc68c");if(torsoOnly&&opening<2.45)box(24,14,4,1,d);else box(25,12,2,3,d);box(28,14,2,2,skin)
+ box(22,12,7,4,"#ffc68c");if(torsoOnly&&(falling?opening<5.35:opening<2.45))box(24,14,4,1,d);else box(25,12,2,3,d);box(28,14,2,2,skin)
  box(26,17,2,1,"#93412b");box(17,13,3,3,shade);box(17,13,2,2,skin)
  if(!starter){box(10,19,5,10,"#533526");box(11,20,3,7,"#ac7643")}
  pen.restore()
@@ -1634,7 +1634,7 @@ if(gathering?.action==='cook'){
    box(sx(n)+s*(.45+.14*Math.sin(f*6+i)),sy(n)+s*(.38-f*.6),s*.07,s*.07,'rgba(255,243,202,'+(1-f)+')')
  }
 }
-if(opening!==null&&opening<4.8)wakePose();else person(S.p,'hero')
+if(falling)fallPose();else if(opening!==null&&opening<4.8)wakePose();else person(S.p,'hero')
 if(gathering?.action==='tree')drawWoodChips(gathering)
 let open=tiles.filter(n=>!m[n].k&&n!==home)
 for(let i=0;i<Math.min(12,S.pop,open.length);i++){let n=open[(i*23)%open.length],b=near(n).find(a=>open.includes(a)&&a!==S.p);if(n===S.p||!b||!visible.has(n)||!visible.has(b))continue;let f=(1+Math.sin(S.t*1.3+i))/2;sprite('npc',sx(n)+s/2+(sx(b)-sx(n))*f,sy(n)+s*.9+(sy(b)-sy(n))*f,s*.94)}
@@ -1707,7 +1707,7 @@ for(const btn of $('pad').querySelectorAll('button')){
   btn.oncontextmenu=e=>e.preventDefault()
 }
 onkeydown=e=>{
-if(opening!==null){e.preventDefault();if(['Escape','Space','Enter'].includes(e.code))endOpening();return}
+if(opening!==null){e.preventDefault();if(!falling&&['Escape','Space','Enter'].includes(e.code))endOpening();return}
 if(e.key==='Escape'&&!$('saltInfo').hidden){saltPrompt(false);return}
 if(e.code==='KeyB'&&!e.repeat){if(modal.open)modal.close();else openBag();return}
 if(modal.open)return;
@@ -1754,6 +1754,40 @@ function endOpening(){
  draw(S.t)
 }
 if(S.fallen){rescuePlayer()}else if(hasPlayer){opening=null;curtain.remove()}
+function fallPose(){
+ const t=(6.1-opening)/1.6,starter=!S.gear.outfit
+ const knees=ease(t,.36,.92),tip=ease(t,.81,1.43)**2
+ const impact=reducedMotion.matches?0:Math.sin(Math.PI*ease(t,1.43,1.67))
+ const sway=reducedMotion.matches?0:Math.sin(t*8)*.12*(1-knees)
+ const angle=sway+.34*knees+1.19*tip-.058*impact
+ const hx=-2*knees-4*tip,hy=-12+5*knees+2*tip-.5*impact
+ ctx.save()
+ ctx.translate(sx(S.p)+size*.5,sy(S.p)+size*.9)
+ const scale=size*1.18/40
+ ctx.scale(S.facing[0]<0?-scale:scale,scale)
+ ctx.fillStyle='#28392355';ctx.beginPath();ctx.ellipse(0,-1,10+10*tip,3.7,0,0,7);ctx.fill()
+ for(const d of [-1,1]){
+   const kneeX=4*d*(1-knees)+4*knees-14*tip,kneeY=-7+4*knees
+   const footX=4*d*(1-knees)-5*knees-14*tip,footY=-2+d*knees
+   segment(hx+2*d,hy,kneeX,kneeY,5,'#446071')
+   segment(kneeX,kneeY,footX,footY,5,starter?'#ec9e64':'#253442')
+   box(footX-3,footY-2,7,4,starter?'#df915b':'#392824')
+ }
+ ctx.save();ctx.translate(hx,hy);ctx.rotate(angle)
+ ctx.beginPath();ctx.rect(-20,-32,40,33);ctx.clip()
+ ctx.translate(-20,-28);ctx.scale(2,2);art('hero',0,t<.28?Math.abs(S.facing[0]):1,t<.28?S.facing[1]:0,null,true)
+ ctx.restore()
+ const brace=ease(t,.85,1.32),release=ease(t,1.32,1.64)
+ for(const d of [-1,1]){
+   const ax=hx+8*Math.sin(angle)+d*7*Math.cos(angle),ay=hy-8*Math.cos(angle)+d*2*Math.sin(angle)
+   const handX=(d*8+4*knees)*(1-brace)+(11+d*3)*brace+(2+d*2)*release
+   const handY=(-10+6*knees)*(1-brace)+(-2+d)*brace
+   const ex=(ax+handX)/2-2*knees,ey=Math.min(-2,(ay+handY)/2+1.6)
+   segment(ax,ay,ex,ey,4.6,starter?'#ec9e64':'#d64d2b')
+   segment(ex,ey,handX,handY,3.6,'#ffc17c')
+ }
+ ctx.restore()
+}
 function wakePose(){
  const starter=!S.gear.outfit
  const t=opening,s=size,rise=ease(t,2.2,3.35),stand=ease(t,3.5,4.8)
@@ -1786,15 +1820,15 @@ function drawOpening(){
  if(film.width!==w||film.height!==h){film.width=w;film.height=h}
  const c=screenPen,r=sea.getBoundingClientRect(),out=ease(t,4.65,6.05)
  const zoom=1+(Math.max(w/W,h/H,2.35)-1)*(1-out)
- const split=ease(t,.45,2.65),light=ease(t,.6,3.85)
+ const split=falling?ease(t,.45,3.1):ease(t,.45,2.65),light=falling?ease(t,.6,3.35):ease(t,.6,3.85)
  c.imageSmoothingEnabled=false;c.fillStyle='black';c.fillRect(0,0,w,h)
  c.save();c.beginPath();c.rect(0,h*(1-split)/2,w,h*split);c.clip()
  c.globalAlpha=.09+.91*light
  c.drawImage(sea,(w-W*zoom)/2+(r.left+W/2-w/2)*out,(h-H*zoom)/2+(r.top+H/2-h/2)*out,W*zoom,H*zoom)
  c.restore()
  curtain.style.opacity=1-ease(t,5.55,6.1)
- curtain.querySelector('button').style.opacity=falling?0:ease(t,.65,1.3)
- curtain.querySelector('button').disabled=falling
+
+
 }
 function frame(ms){
  const dt=Math.min(.25,(ms-last)/1000)
@@ -1805,7 +1839,7 @@ function frame(ms){
        opening=0;falling=false;rescuePlayer()
      }
      draw(ms/1000);drawOpening()
-     if(opening>=6.1)endOpening()
+     if(!falling&&opening>=6.1)endOpening()
    }else{tick(dt);draw(ms/1000)}
    last=ms
  }
