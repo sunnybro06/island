@@ -1576,10 +1576,14 @@ function collapse(){
 }
 function rescuePlayer(){
   if(!S.fallen)return
-  S.r=S.r.map(v=>Math.floor(v*.9))
+  balanceFood()
+  const retained=v=>Math.floor(v/5)
+  S.r=S.r.map(retained)
+  for(const k in foods)S.food[k]=retained(S.food[k])
+  S.r[3]=Object.values(S.food).reduce((sum,v)=>sum+v,0)
   S.v=[80,55,55];S.steps=0;S.p=home;S.facing=[0,1];S.thirst=null
   delete S.fallen
-  S.log.unshift('구조되어 깨어났습니다 · 자원 10% 손실')
+  S.log.unshift('구조되어 깨어났습니다 · 자원 80% 손실')
   S.log=S.log.slice(0,5)
   centerCamera();render()
 }
