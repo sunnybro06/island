@@ -38,14 +38,91 @@ dialog .row{flex-wrap:wrap}
 #opening{position:fixed;inset:0;background:black;z-index:1000;touch-action:none}
 #opening canvas{width:100%;height:100%;display:block}
 #opening button{position:absolute;right:4%;bottom:6%;font-size:12px;background:#102532bc;color:#fff}
+
+/* Brass instruments, stained timber and a paper logbook. */
+:root{--ink:#392918;--rule:#a28250;--brass:#d3ad68;--paper:radial-gradient(ellipse at 52% 35%,#fff4d4a6,transparent 79%),repeating-linear-gradient(82deg,#a16d2510 0 1px,transparent 1px 5px),#ebd2a0;--wood:repeating-linear-gradient(176deg,#170b061c 0 2px,transparent 2px 7px),linear-gradient(#633d2b,#3c251d);--navy:#112e36}
+body{background:#0b1c22;color:#fff0cc;word-break:keep-all}
+header{background:var(--wood);border:0;border-bottom:3px solid #b89353;box-shadow:inset 0 -5px #281810,inset 0 -6px #b88c51;position:relative;z-index:1}
+header strong,#bagTitle,h2,#history>b,.chapter,nav button,.recipeText>b{font-family:Batang,"Malgun Gothic",serif;font-weight:900}
+header strong{font-size:26px;letter-spacing:3px;text-shadow:0 2px #20140b}
+#logo{border-radius:50%;outline:2px solid var(--brass);outline-offset:2px;background:#102431;margin-right:8px}
+#bag,#pad button,.tools button,button.panel,.panel,#opening button{background-color:var(--navy);border:1px solid #bc9655;color:#fff0cc;border-radius:6px;box-shadow:inset 0 0 0 3px #10262c,inset 0 0 0 4px #d9b37047,0 3px 0 #100f0b77}
+#bag{background:var(--navy);border-radius:12px}
+.panel{background:linear-gradient(120deg,#163d41fa,#112b34fa)}
+.bars{width:204px;padding:14px 16px}.bars span{font-variant-numeric:tabular-nums}
+.bars small{color:#e6d4a8;border-top:1px dashed #b69d6e77;margin-top:5px;padding-top:5px}
+.track,.track i{border-radius:2px}.track i{box-shadow:inset 0 2px #ffffff42,inset 0 -2px #0002}
+#location{letter-spacing:1px;padding:11px 16px}
+.tools{background:var(--wood);padding:9px;gap:6px}
+.tools button{padding:9px 13px}.tools button:hover,button.panel:hover,#bag:hover{background:#26545a}
+kbd{background:#0a1e23;color:#ecce8b;border:1px solid #ad905c77}
+#tip{padding:9px 14px}#toast{max-width:92%;white-space:normal;text-align:center}
+aside,#modal{background:var(--paper);color:var(--ink);--dim:#685034;--gold:#843927;scrollbar-color:#9d7543 #e9d4a7}
+aside{border-left:7px double #77502b;box-shadow:inset 6px 0 17px #70421341;padding:22px 19px;display:flex;flex-direction:column}
+aside>*{flex-shrink:0}
+aside p,#modal p,#history p{color:#51422e}
+article{padding:0 3px 14px;background:transparent;border:0;border-bottom:3px double var(--rule);border-radius:0;margin-bottom:18px}
+.chapter{color:#fff2ca;background:#924531;padding:6px 19px 6px 10px;font-size:13px;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)}
+#goal h2{font-size:23px;letter-spacing:-.6px}
+#goal .track,#meters .track{background:#c7aa77;box-shadow:inset 0 1px 3px #54321860}
+#goal .track i{background:#286257}
+nav{border-bottom:2px solid #694729;gap:2px;margin:0 0 12px}
+nav button,nav button:hover{color:#674728;background:#ceaf76;border-radius:5px 5px 0 0;padding:10px 0;box-shadow:none}
+nav button:only-child{flex:none;width:84px}
+nav button.active,nav button.active:hover{background:#204d49;color:#fff1c7;box-shadow:inset 0 3px #b88c49}
+.recipe,.item,#detail{padding:12px;border-radius:5px;border:1px solid #ac8851;background:#fff6d578;box-shadow:0 2px #93602727,inset 0 0 0 3px #f7e4b482;margin:0 0 11px}
+.recipeText{flex:1;min-width:0}.recipeText small{display:block;line-height:1.45;margin-top:4px}
+.recipeText>b{font-size:17px}.icon{display:flex;border:1px solid #b99c68;background:#d3b58073;border-radius:4px}
+aside img,.tools img,#location img{image-rendering:pixelated}
+.ingredients{display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:11px;padding-top:9px;border-top:1px dashed var(--rule)}
+.ingredients span{display:flex;align-items:center;gap:3px;font-size:12px}
+.ingredients b{font-size:12px;font-variant-numeric:tabular-nums}
+.need{color:#863822}.good{color:#16624c}.muted{color:#7c4228}
+aside button:not(nav button),#modal button{background:#285550;border:1px solid #153934;color:#ffefc9;box-shadow:0 2px #123632;border-radius:4px;padding:9px 11px;white-space:nowrap}
+aside button.short{background:#e4cd99;color:#715332;border-color:#a48552;box-shadow:0 2px #af8f57}
+aside button:hover,#modal button:hover{filter:brightness(1.13)}
+#history{border-top:3px double var(--rule);margin:14px 0;padding:14px 3px 0}
+#history>b{font-size:17px;color:#693b27}#history p{margin:9px 0 0;line-height:1.8;padding:0 0 5px 12px;border-bottom:1px solid #9769364d;position:relative}
+#history p:before{content:'◆';position:absolute;left:0;color:#985633;font-size:8px;top:3px}
+.etch{width:100%;margin-top:auto;color:#744924;opacity:.68;pointer-events:none}
+#modal{border:5px double #855832;box-shadow:0 15px 60px #0312188c,inset 0 0 30px #ab773957;border-radius:8px}
+#meters{border-color:var(--rule)}#slots>*{background:#b99d6957;border-color:#b7945d;border-radius:5px}
+#modal #slots button{padding:0;border-color:var(--rule);background:#fff2c485;box-shadow:inset 0 0 8px #8554223b}
+#modal #slots .chosen,#modal #slots button:hover{background:#ffe3a0;box-shadow:inset 0 0 0 2px #965429}
+#slots b{color:var(--ink);text-shadow:0 1px #fff0c9}#detail{margin:0}
+#detail .loss{color:#9b3523}
+@media(min-width:1051px){main{grid-template-columns:minmax(0,1fr) clamp(352px,25vw,420px)}}
+@media(max-width:1050px){aside{padding:14px 10px}.recipe{padding:9px}.recipe .row{gap:7px}.ingredients{gap:4px 7px}.recipeText>b{font-size:15px}}
+@media(max-width:760px){header strong{font-size:20px}#logo{width:34px;height:34px}aside{border-left:0;border-top:5px double #77502b;padding:10px 14px}article{margin-bottom:8px;padding-bottom:5px}#goal h2{font-size:18px;margin:6px 0 3px}#goal p{font-size:12px;margin:2px 0}.chapter{font-size:11px;padding:3px 14px 3px 7px}nav button{padding:7px 0}nav{margin-bottom:8px}.recipe .icon img{width:34px;height:34px}.recipeText small{margin-top:0}.ingredients{margin-top:6px;padding-top:5px}.tools{padding:5px}.tools button{padding:6px 8px}.etch{max-width:300px;align-self:center}.bars{top:6px;left:6px}#location{padding:8px 11px}.bars small{padding-top:3px}}
+.compass{pointer-events:none;position:absolute;bottom:17px;right:16px;width:80px;filter:drop-shadow(0 2px 2px #0008)}
+@media(max-width:900px),(pointer:coarse){.compass{display:none}}
+aside{min-width:0;overflow-wrap:anywhere}
+.recipe small,.item small{font-variant-numeric:tabular-nums}
+@media(max-height:710px) and (max-width:760px){section{height:53%}.etch{max-width:220px}}
 </style>
 <div id="opening"><canvas id="cinema"></canvas><button onclick="endOpening()" style="opacity:0">건너뛰기 ›</button></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button></header>
-<main><section><canvas id="sea"></canvas><div id="bars" class="bars panel"></div><div class="panel row" id="location"></div><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div></aside></main>
+<main><section><canvas id="sea"></canvas><div id="bars" class="bars panel"></div><div class="panel row" id="location"></div><svg class="compass" viewBox="-50 -54 100 104" aria-hidden="true">
+<g fill="#102c32" stroke="#ceaa6a">
+<circle r="36"/><circle r="32" stroke-dasharray="1 4.027" stroke-width="4"/><circle r="27"/>
+<path d="M-19-19 0-6 19-19 6 0 19 19 0 6 -19 19 -6 0Z" fill="#bc9356"/>
+<path d="M0-37 7-7 40 0 7 7 0 41 -7 7 -40 0 -7-7Z" fill="#fbe4ab"/>
+<path d="M0 0 0-37 7-7Z" fill="#ba4938"/><path d="M0 0 40 0 7 7ZM0 0 0 41 -7 7ZM0 0 -40 0 -7-7Z" fill="#855738"/>
+<circle r="4" fill="#724524"/>
+</g><text fill="#ffdfa1" font-family="Georgia" font-size="14" font-weight="bold" y="-40" text-anchor="middle">N</text></svg><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
+<svg class="etch" viewBox="0 0 320 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M7 84q52-5 86 0t75-1 144 0M28 92h65m17 0h39m32-1h102M57 99h18m9 1h46m92-1h29M109 107h50m24-1h22"/>
+<path d="M136 82l20-5 15-6 20-2 16-6 35 5 24 10 23 5M163 81l26-6 28 1 31 4m-40-9 17 1"/>
+<path d="M208 65q10-25 1-42 14 17 5 41m-1-8 4 1m-3-7h3m-2-7h2m-3-6h2m-4-8 2 1
+M210 24q-21-20-32 3l10-6 2 2 4-3 7 2zM209 24q-26-2-27 20l9-10 3 1 6-8zM210 23q4-26 27-13l-12 1-3 5-2-1zM210 24q23-14 35 9l-13-7-4 2-6-4zM210 24q-8-20-24-15l11 4 1 4zM208 25q-15 9-8 24l3-9 3-1z"/>
+<path d="M234 67q3-16 17-29-9 12-12 30m11-30q-14-12-22 3l9-4 3 2zm1 0q19-8 22 11l-11-9-3 1zm-1 1q-15-2-17 12l9-8zm1 0q2-15 17-12l-9 4-1 3zm0 1q12 5 9 17l-4-8-3-1z"/>
+<path d="M41 70l29 2 30-6-10 13-37 1zM70 71V24l11 4-11 3M66 32L44 65l22 2q-7-18 0-35zM73 34q16 13 21 28l-21 5q7-16 0-33zM53 75l35-1m-32 3h21"/>
+<path d="M112 35q6-2 9 4 2-7 9-7m12 18q5 0 7 4 1-5 6-6M98 21q5 0 7 3 1-5 6-6"/>
+</svg></aside></main>
 <dialog id="modal" aria-labelledby="bagTitle">
 <div class="row between"><strong id="bagTitle">배낭</strong><button aria-label="닫기" onclick="modal.close()">✕</button></div>
 <div id="meters"></div>
 <div class="bagLayout"><div><div class="row between"><b>소지품</b><small id="summary"></small></div><div id="slots"></div></div><div id="detail"></div></div>
-</dialog></dialog>
+</dialog>
 <script>
 const $=id=>document.getElementById(id), sea=$('sea'),ctx=sea.getContext('2d'),modal=$('modal')
 const resources=['나무 파편','목재','돌','식량','물','주화','끈'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v3'
@@ -505,7 +582,8 @@ function pauseGame(){openBag()}
 function say(s,log=false){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('toast').hidden=true,2400);if(log){S.log.unshift(s);S.log.length=Math.min(5,S.log.length)}}
 const cost=c=>c.map((v,i)=>v?'<span class="'+(S.r[i]>=v?'good':'muted')+'">'+resources[i]+' '+v+'</span>':'').filter(Boolean).join(' · ')
 function card(k,name,desc,btn,fn,ok=true){return '<div class="item"><span class="icon">'+ico(k,32)+'</span><div><b>'+name+'</b><br><small>'+desc+'</small></div>'+(btn?'<button class="'+(ok?'ready':'')+'" onclick="'+fn+'">'+btn+'</button>':'')+'</div>'}
-function change(i){tab=i;render()}
+const unlockedTabs=()=>[true,has('axe'),has('beacon'),has('port')]
+function change(i){if(unlockedTabs()[i]){tab=i;render()}}
 const projects=['해안 방벽','중앙 시장','해양 학교','대형 조선소','왕립 항구','바다의 궁전']
 S.phase??=0
 function projectCost(){let n=S.phase+1;return [120*n,400*n,300*n,180*n,140*n,40*n*n]}
@@ -533,15 +611,20 @@ renderVitals()
 $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'')
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):13
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
-let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','도끼로 야자수를 베어 목재를 모으세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
+let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','도끼로 야자수를 베어 목재를 모으세요. 건설 탭에서 모닥불도 지을 수 있습니다.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
 let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filter(a=>a!==null):[S.maps.length<5?S.maps.length/5:S.phase/60]
-$('goal').innerHTML='<div class="row between gold"><b>⚑ &nbsp;'+['표류','생존','정착','개척','번영'][i<2?0:i<4?1:i<6?2:i<11?3:4]+' 단계</b><small>목표 '+(i+1)+'</small></div><h2>'+title+'</h2><p>'+info+'</p><div class="track"><i style="background:#ffd078;width:'+100*progress.reduce((a,b)=>a+b)/progress.length+'%"></i></div><div style="margin-top:8px" class="row between"><small>'+(next?cost(recipes[next][2]):'개척한 섬 '+S.maps.length+' / 5')+'</small></div>'
-$('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>'<button class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>').join('')
+const unlocked=unlockedTabs()
+if(!unlocked[tab])tab=0
+const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
+$('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<2?0:i<4?1:i<6?2:i<11?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
+$('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
-if(tab<2)for(let k of stages.filter(k=>!!buildTimes[k]===!!tab)){
-let [name,desc,c,pre]=recipes[k],done=has(k),lock=!has(pre),repeat=tab&&jobs.concat('hut','still','fire').includes(k)
-if(lock&&!has(recipes[pre]?.[3]))continue
-html+=card(k,name+(done&&repeat?' ×'+count(k):''),desc+(tab?' · 건설 '+buildTimes[k]+'초':'')+'<br>'+(lock?recipes[pre][0]+' 필요':done&&!repeat?'<span class="good">✓ 완료</span>':cost(c)),lock||done&&!repeat?'':tab?'배치':'제작',"make('"+k+"')",can(c))}
+if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','rod','pick'])){
+ const [name,desc,c,pre]=recipes[k],done=has(k),repeat=tab&&jobs.concat('hut','still','fire').includes(k)
+ if(!has(pre)&&!done)continue
+ const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
+ html+='<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(tab?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" onclick="make(&quot;'+k+'&quot;)">'+(tab?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
+}
 if(tab===2){
 if(!has('beacon'))html=card('beacon','구조 신호','오두막과 구조 봉화를 지으면 생존자가 찾아옵니다.')
 else{html=card('npc','주민 '+S.pop+' / '+3*count('hut'),cost(rescue()),'구조','hire()',can(rescue()))+'<p>주민 3명부터 여유 식량과 물을 자동 섭취합니다.<br>대기 '+(S.pop-S.workers.reduce((a,b)=>a+b))+'명 · 12초마다 생산<br>주민은 2분마다 식량과 물을 1개씩 소비합니다. 부족하면 농장과 우물만 가동됩니다.</p>'
@@ -1216,6 +1299,8 @@ function frame(ms){
 }
 resize();render();requestAnimationFrame(frame)
 </script></html>
+
+
 
 
 
