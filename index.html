@@ -48,7 +48,7 @@ dialog .row{flex-wrap:wrap}
 </dialog></dialog>
 <script>
 const $=id=>document.getElementById(id), sea=$('sea'),ctx=sea.getContext('2d'),modal=$('modal')
-const resources=['나무 파편','목재','돌','식량','물','주화','끈'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v2'
+const resources=['나무 파편','목재','돌','식량','물','주화','끈'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v3'
 let pen=ctx
 function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
@@ -387,9 +387,15 @@ function world(level){
   return m
 }
 let S={resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,5,4,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
+let hasPlayer=false
 try{
-  localStorage.removeItem('castaway_v1')
-  S=JSON.parse(localStorage.getItem(key))||S
+  // Retire pre-reset game saves without touching other site storage.
+  for(const oldKey of ['castaway_v1','castaway_v2','islandAwake'])localStorage.removeItem(oldKey)
+  const data=JSON.parse(localStorage.getItem(key))
+  if(data?.maps?.[data.isle]?.[data.p]&&Array.isArray(data.r)&&Array.isArray(data.v)){
+    S=data
+    hasPlayer=true
+  }
 }catch{}
 S.facing??=[0,1]
 S.zoom??=1
@@ -459,7 +465,7 @@ function balanceFood(){
    S.food[k]-=used;extra-=used
  }
 }
-function save(){balanceFood();try{localStorage.setItem(key,JSON.stringify(S))}catch{console.warn('저장 공간이 부족합니다')}}
+function save(){if(opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S))}catch{console.warn('저장 공간이 부족합니다')}}
 const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
 let selected=null
 $('bag').innerHTML=ico('bag',36)
@@ -1152,10 +1158,10 @@ const ease=(t,a,b)=>{const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2
 function endOpening(){
  if(opening===null)return
  opening=null;curtain.remove()
- try{localStorage.setItem('islandAwake','1')}catch{}
+ save()
  draw(S.t)
 }
-try{if(localStorage.getItem('islandAwake')){opening=null;curtain.remove()}}catch{}
+if(hasPlayer){opening=null;curtain.remove()}
 function wakePose(){
  const t=opening,s=size,rise=ease(t,2.2,3.35),stand=ease(t,3.5,4.8)
  const angle=1.53-.64*rise-.89*stand
