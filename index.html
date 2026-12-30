@@ -99,9 +99,26 @@ aside button:hover,#modal button:hover{filter:brightness(1.13)}
 aside{min-width:0;overflow-wrap:anywhere}
 .recipe small,.item small{font-variant-numeric:tabular-nums}
 @media(max-height:710px) and (max-width:760px){section{height:53%}.etch{max-width:220px}}
+#injury{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(156,0,10,.19) 79%,rgba(189,5,13,.68) 100%);
+  box-shadow:inset 0 0 0 3px #ff3030,inset 0 0 clamp(30px,6vmin,72px) #ff1119,inset 0 0 13vmin #a90010;
+  transition:opacity .55s ease-out
+}
+#bars.urgent{border-color:#ff5145;outline:2px solid #ed4033}
+#bars.urgent::after{
+  content:"";position:absolute;inset:-2px;pointer-events:none;border-radius:inherit;
+  border:3px solid #ff6456;box-shadow:0 0 14px 3px #ff241a,inset 0 0 10px #fc3027aa;
+  animation:survivalPulse 1.35s ease-in-out infinite
+}
+@keyframes survivalPulse{0%,100%{opacity:.12}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  #bars.urgent::after{animation:none;opacity:.7}
+  #injury{transition:none}
+}
 </style>
 <div id="opening"><canvas id="cinema"></canvas><button onclick="endOpening()" style="opacity:0">건너뛰기 ›</button></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button></header>
-<main><section><canvas id="sea"></canvas><div id="bars" class="bars panel"></div><div class="panel row" id="location"></div><svg class="compass" viewBox="-50 -54 100 104" aria-hidden="true">
+<main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div class="panel row" id="location"></div><svg class="compass" viewBox="-50 -54 100 104" aria-hidden="true">
 <g fill="#102c32" stroke="#ceaa6a">
 <circle r="36"/><circle r="32" stroke-dasharray="1 4.027" stroke-width="4"/><circle r="27"/>
 <path d="M-19-19 0-6 19-19 6 0 19 19 0 6 -19 19 -6 0Z" fill="#bc9356"/>
@@ -593,6 +610,9 @@ pay(projectCost());S.phase++;say('도시 건설 '+S.phase+'단계 완료',true);
 function output(i){return S.workers[i]*(S.lv[i]+Math.floor(S.phase/10))*(i<S.maps.length-1?2:1)}
 const rescue=()=>[0,0,0,8+S.pop*2,5+S.pop],upgrade=i=>[0,S.lv[i]*25,S.lv[i]*18,0,0,S.lv[i]**2*15],voyage=()=>{let n=S.maps.length;return [100*n,500*n,350*n,150*n,120*n,500*n*n]},order=()=>{let c=[0,0,0,0,0];c[S.order%5]=40+10*S.order;return c}
 function renderVitals(){
+  const [health,hunger,water]=S.v
+  $('bars').classList.toggle('urgent',hunger<=20||water<=20)
+  $('injury').style.opacity=Math.max(0,Math.min(1,(100-health)/100))
   $('bars').innerHTML=S.v.map((v,i)=>'<div class="row"><b style="color:'+['#ff7972','#ffc667','#65d6ff'][i]+'">'+['♥','◆','●'][i]+'</b>'+['체력','허기','수분'][i]+'<div class="track"><i style="background:'+['#ff7972','#ffc667','#65d6ff'][i]+';width:'+v+'%"></i></div><span>'+Math.ceil(v)+'</span></div>').join('')
   $('bars').innerHTML+='<small style="display:block;text-align:center;white-space:nowrap;font-size:11px" title="5칸마다 허기 −1, 수분 −2">이동 '+S.steps+' / 5 <span style="color:#ffca70">허기 −1</span> <span style="color:#74d9ff">수분 −2</span></small>'
 }
@@ -1299,6 +1319,7 @@ function frame(ms){
 }
 resize();render();requestAnimationFrame(frame)
 </script></html>
+
 
 
 
