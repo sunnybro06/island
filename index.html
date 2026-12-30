@@ -130,19 +130,19 @@ aside{min-width:0;overflow-wrap:anywhere}
 }
 
 #effects{position:absolute;top:149px;left:18px;z-index:3}
-#effects[hidden],#salt[hidden],#saltInfo[hidden]{display:none}
+#effects[hidden],#saltInfo[hidden]{display:none}
 #thirst{position:relative;width:42px;height:42px;padding:3px;background:#532c26;border:2px solid #f5ac61;border-radius:5px;box-shadow:0 2px 5px #0009}
-#thirst img,#salt img{image-rendering:pixelated}
+#thirst img{image-rendering:pixelated}
 #thirst b{position:absolute;bottom:1px;right:3px;font-size:11px;color:white;text-shadow:1px 1px 2px black}
 #thirstInfo{left:48px;top:0;width:208px;font-size:13px;line-height:1.65;pointer-events:none}
-#salt{left:50%;bottom:96px;transform:translateX(-50%);padding:7px 13px;font-size:13px;white-space:nowrap}
+
 #saltInfo{left:50%;bottom:96px;transform:translateX(-50%);width:min(310px,92%);z-index:4;text-align:center;line-height:1.6}
 #saltInfo .row{justify-content:center;margin-top:10px}
 #saltInfo small,#thirstInfo small{color:#f9d6aa}
 #saltInfo button{font-size:13px;padding:7px 14px}
 #saltInfo .risk{background:#8e392e;border-color:#ea9763}
 @media(max-width:1050px){#effects{top:133px}}
-@media(max-width:760px){#effects{left:6px;top:98px}#thirst{width:35px;height:35px}#thirstInfo{left:40px}#salt{bottom:52px;font-size:11px;padding:6px 9px}#saltInfo{bottom:52px}#salt img{display:none}}
+@media(max-width:760px){#effects{left:6px;top:98px}#thirst{width:35px;height:35px}#thirstInfo{left:40px}#saltInfo{bottom:52px}}
 #saltInfo [hidden]{display:none}
 #saltInfo{bottom:24px}#saltInfo .row{gap:6px}
 @media(max-width:760px),(pointer:coarse){#saltInfo{bottom:50%;transform:translate(-50%,50%)}#saltInfo button{padding:8px 10px}#tools{left:55%}}
@@ -589,7 +589,7 @@ function world(level){
   addClusters(m,level)
   return m
 }
-let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,5,4,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
+let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
 let hasPlayer=false
 try{
   // Retire pre-reset game saves without touching other site storage.
@@ -663,6 +663,11 @@ if(!S.resourceVersion){
   S.resourceVersion=1
 }
 S.log=S.log.map(line=>line.replaceAll('파편 도끼','돌 도끼'))
+// Restore pending regrowth once. Only these tiles need a timer check.
+const regrowth=new Map()
+for(const m of S.maps)for(const n in m){
+  if(m[n].regen)regrowth.set(m[n],{m,n:Number(n)})
+}
 S.food??={ration:S.r[3]}
 for(const k in foods)S.food[k]??=0
 function gainFood(k,v){S.food[k]+=v;S.r[3]+=v}
@@ -1116,8 +1121,15 @@ function finishGather(){
       const old=map()[from];a.cool=old.cool||0;old.k=null;delete old.cool
     }
     if(a.regen){
-      const alt=Object.values(map()).find(t=>t!==a&&!t.k&&!t.regen&&t.s===a.s)
-      if(alt){alt.regen=a.regen;alt.at=a.at}
+      const m=map()
+      regrowth.delete(a)
+      for(const key in m){
+        const alt=m[key]
+        if(alt===a||alt.k||alt.regen||alt.s!==a.s)continue
+        alt.regen=a.regen;alt.at=a.at
+        regrowth.set(alt,{m,n:Number(key)})
+        break
+      }
       delete a.regen;delete a.at
     }
     a.k=building;collectSound(k,true);say(name+' 건설 완료',true)
@@ -1134,6 +1146,7 @@ function finishGather(){
   showGain(n,(k==='bush'?'섬 열매':resources[i])+' +'+gain,k==='tree'?'코코넛 +1':'')
   a.k=k==='bush'?'bare':null
   if(k==='tree'||k==='bush'){
+    regrowth.set(a,{m:map(),n})
     a.regen=k
     a.at=S.t+(k==='tree'?60:35)
   }
@@ -1178,13 +1191,14 @@ while(path.length&&travel>=stride){
 }
 if(Math.floor(S.t)===Math.floor(old))return
 let t=Math.floor(S.t)
-for(const m of S.maps)for(const [n,a] of Object.entries(m)){
-  if(!a.regen||S.t<a.at)continue
+for(const [a,{m,n}] of regrowth){
+  if(S.t<a.at)continue
   if(a.regen==='bush'&&a.k==='bare')a.k='bush'
   else if(a.regen==='tree'&&!a.k&&+n!==home){
     if(m===map()&&(+n===gathering?.n||+n===S.p||+n===target||path.includes(+n)))continue
     a.k='tree'
   }else continue
+  regrowth.delete(a)
   delete a.regen;delete a.at
 }
 S.v[0]=Math.min(100,S.v[0]+(Math.min(...S.v.slice(1))<=0?-1:0.4))
@@ -1193,7 +1207,7 @@ if(S.v[0]<=0)return collapse()
 if(t%12===0)S.workers.forEach((v,i)=>{if(i===0&&S.r[3]&&S.r[4])S.r[6]+=v;if(i===3)gainFood('crop',output(3));else if(i===4||S.r[3]&&S.r[4])S.r[i]+=output(i)})
 if(t%120===0)for(let i of [3,4])S.r[i]=Math.max(0,S.r[i]-S.pop)
 if(t%60===0)S.r[5]+=S.fleet*50
-observe();if(t%5===0)save();render()}
+render();if(t%5===0)save()}
 let size,ox,oy,W,H
 let follow=true,drag=null
 function pan(x,y){
