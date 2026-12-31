@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 · 파도섬</title>
+<!doctype html><html lang="ko" data-build="1798709210351"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 · 파도섬</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102532;color:#f4f5ed;font:600 14px "Malgun Gothic",sans-serif;overflow:hidden;--gold:#ffd078;--dim:#abc1c9}header,.row,button,nav,#stock,.tools{display:flex;align-items:center;gap:10px}header{height:76px;background:#102431;padding:0 24px;border-bottom:1px solid #35515e;justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}canvas{image-rendering:pixelated}button{font:inherit;font-weight:bold;cursor:pointer;color:inherit;background:#203c4a;border:1px solid #385463;border-radius:9px;padding:10px;justify-content:center}button:hover,.active{background:#335667;border-color:#77c8c0}button:active{transform:translateY(1px)}#stock{gap:clamp(10px,2vw,40px)}small,.sub{color:var(--dim);font-size:12px;line-height:1.7}b{font-size:15px}main{display:grid;grid-template-columns:1fr 338px;height:calc(100dvh - 76px)}section{position:relative;min-width:0;overflow:hidden}#sea{width:100%;height:100%;cursor:crosshair;touch-action:none}aside{padding:20px;background:#132c39;overflow:auto;scrollbar-width:thin;border-left:1px solid #45616c}article{padding:17px;border:1px solid #466268;border-radius:13px;background:#213f48;margin:0 0 20px}h2{font-size:19px;margin:13px 0 6px}p{margin:5px 0 11px;line-height:1.65;color:#c8d9dc;font-size:13px}.gold{color:var(--gold)}.between{justify-content:space-between}.panel{position:absolute;background:#102936f5;border:1px solid #4b6b74;box-shadow:0 4px 0 #082d4240;border-radius:12px;padding:13px}.bars{left:18px;top:18px;width:192px}.bars .row{height:26px;font-size:12px}.track{height:8px;background:#0b202c;border-radius:4px;flex:1;overflow:hidden}.track i{display:block;height:100%;border-radius:4px}.tools,#toast,#hint{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap}.tools{padding:7px}.tools button{padding:6px 10px;font-size:13px}kbd{color:#bad1d3;background:#112933;padding:3px 6px;border-radius:4px}#toast{bottom:100px;pointer-events:none;color:#ffe09a}#tip{pointer-events:none;padding:7px 11px;font-size:13px}nav{gap:4px;border-bottom:1px solid #385360;margin-bottom:14px}nav button{flex:1;border:none;background:none;color:#a5bec7;border-radius:0;padding:12px 0}nav .active{background:none;color:var(--gold);box-shadow:inset 0 -3px var(--gold)}.item{display:flex;gap:11px;align-items:center;padding:13px 10px;background:#1b3644;border:1px solid #324e5a;margin:9px 0;border-radius:10px}.item>div{flex:1}.item button{font-size:12px;padding:8px}.ready{background:#ffce76;border-color:#ffc154;color:#392b1b}.ready:hover{background:#ffe09b}.icon{background:#102935;border-radius:8px;padding:4px}.muted{color:#91abba}.good{color:#79e5bd}dialog{color:white;background:#152f3e;border:1px solid #557887;border-radius:15px;width:420px;padding:25px}dialog::backdrop{background:#03182399}#location{right:18px;top:18px;padding:10px 14px;font-weight:bold}.bars span{width:27px;text-align:right}#history{margin-top:24px;border-top:1px solid #395461;padding-top:14px}#history p{font-size:12px;color:#9db9c3}#save{font-size:11px;color:#79cfb3}
 @media(max-width:1050px){main{grid-template-columns:1fr 290px}aside{padding:12px}header{padding:0 10px}#stock .row{gap:3px}#stock small,#save,kbd{display:none}.bars{transform:scale(.83);transform-origin:top left}}
@@ -883,7 +883,7 @@ $('resetGame').onclick=()=>{
   catch{resetting=false;resetPresses=0;updateSettings();$('resetHint').textContent='저장 데이터를 삭제하지 못했습니다.';return}
   location.reload()
 }
-function save(){if(resetting||opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S))}catch{console.warn('저장 공간이 부족합니다')}}
+function save(){if(resetting||opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S));return true}catch{console.warn('저장 공간이 부족합니다')}}
 const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
 let selected=null
 $('bag').innerHTML=ico('bag',36)
@@ -2149,6 +2149,66 @@ function frame(ms){
  requestAnimationFrame(frame)
 }
 resize();render();requestAnimationFrame(frame)
+const currentBuild=Number(document.documentElement.dataset.build)
+let checkingBuild=false,nextCheck=0
+async function checkBuild(){
+  if(document.hidden||checkingBuild||Date.now()<nextCheck)return
+  checkingBuild=true
+  nextCheck=Date.now()+60000
+  try{
+    const url=new URL(location.href)
+    url.searchParams.set('v',Date.now())
+    const response=await fetch(url,{cache:'no-store',headers:{Range:'bytes=0-255'},signal:AbortSignal.timeout(10000)})
+    if(!response.ok)return
+    const reader=response.body.getReader()
+    let prefix=''
+    try{
+      while(prefix.length<256){
+        const {done,value}=await reader.read()
+        if(done)break
+        prefix+=new TextDecoder().decode(value.subarray(0,256))
+      }
+    }finally{reader.cancel().catch(()=>{})}
+    const build=Number(prefix.match(/data-build="(\d+)"/)?.[1])
+    if(build>currentBuild){
+      url.searchParams.set('v',build)
+      applyUpdate(url)
+      return
+    }
+  }catch{/* Retry on the next check if offline. */}
+  finally{checkingBuild=false}
+}
+let updatePending=false
+function applyUpdate(url){
+  if(updatePending)return
+  updatePending=true
+  let readyAt=0
+  const timer=setInterval(()=>{
+    if(document.hidden||opening!==null||resetting||drag||held.size||queuedKey||path.length||
+       gathering||place||waterPose||document.querySelector('dialog[open]')||!$('saltInfo').hidden){
+      readyAt=0
+      return
+    }
+    if(!readyAt){
+      say('새 버전이 있어요. 잠시 후 저장하고 업데이트합니다.')
+      readyAt=Date.now()+2400
+      return
+    }
+    if(Date.now()<readyAt)return
+    clearInterval(timer)
+    if(!navigator.onLine||!save()){
+      updatePending=false
+      say('업데이트를 미뤘어요. 연결과 저장 공간을 확인하세요.')
+      return
+    }
+    location.replace(url.href)
+  },300)
+}
+if(/^https?:$/.test(location.protocol)){
+  setInterval(checkBuild,60000)
+  document.addEventListener('visibilitychange',checkBuild)
+  checkBuild()
+}
 </script></html>
 
 
