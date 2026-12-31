@@ -149,8 +149,30 @@ aside{min-width:0;overflow-wrap:anywhere}
 #saltInfo [hidden]{display:none}
 #saltInfo{bottom:24px}#saltInfo .row{gap:6px}
 @media(max-width:760px),(pointer:coarse){#saltInfo{bottom:50%;transform:translate(-50%,50%)}#saltInfo button{padding:8px 10px}#tools{left:55%}}
+#settingsButton{width:44px;height:44px;padding:0;border:1px solid #bc9655;background:#112e36;color:#ffe3aa;border-radius:7px}
+#settingsButton:hover{background:#235058}
+#settings{width:min(360px,93vw);padding:20px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:9px;box-shadow:0 14px 60px #03121888}
+#settings::backdrop{background:#04151c99}
+#settings strong{font-family:Batang,serif}
+#settings button{border:1px solid #987143;background:#163d41;color:#fff0cc;padding:9px 13px}
+#settings #resetGame{width:100%;background:#893e2c;min-height:44px}
+#settings #surfToggle{background:transparent;color:var(--ink);width:100%;justify-content:space-between;border:none;border-block:1px solid #a98046;border-radius:0;margin:16px 0;padding:14px 0;box-shadow:none}
+#surfToggle span{display:block;border-radius:20px;padding:3px 12px;background:#206453;color:#fff}
+#surfToggle[aria-checked=false] span{background:#635649}
+#resetHint{font-size:13px;line-height:1.5;color:#783123;margin:10px 0}
+@media(max-width:760px){#settingsButton{width:36px;height:36px}#clockGroup{gap:6px}}
+@media(max-width:380px){header .row{gap:4px}#logo{width:26px;height:26px;margin-right:2px}header strong{font-size:17px}#clock{padding:5px 7px}#sun{display:none}}
 </style>
-<div id="opening"><canvas id="cinema"></canvas></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div></header>
+<div id="opening"><canvas id="cinema"></canvas></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div class="row" id="clockGroup"><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div>
+<button id="settingsButton" aria-label="설정" title="설정" aria-haspopup="dialog">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2 .9 2.2-1.2 2.8 3-1.3 2.2.7 1.6 2 .6v3l-2.4.6-.9 1.8 1.1 2-2.9 2.6-2.1-1.2-1.5.6-.6 2H10l-.7-2.3-1.8-.8-2.1 1.1-2.7-2.8 1.2-2.2-.7-1.7L1 13.6v-3.4l2.4-.6.8-1.8-1.1-2 2.8-2.6L8 4.5l1.5-.5Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+</button></div></header>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="row between"><strong id="settingsTitle">설정</strong><button id="settingsClose" aria-label="설정 닫기" autofocus>✕</button></div>
+<button id="surfToggle" role="switch" aria-label="파도 소리">파도 소리<span></span></button>
+<p id="resetHint" aria-live="polite"></p>
+<button id="resetGame" aria-describedby="resetHint"></button>
+</dialog>
 <main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div id="effects" hidden>
 <button id="thirst" aria-label="갈증 효과" aria-expanded="false" onclick="toggleThirst()"></button>
 <div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 다시 마실 수 있습니다.</small></div></div>
@@ -819,7 +841,31 @@ function balanceFood(){
    S.food[k]-=used;extra-=used
  }
 }
-function save(){if(opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S))}catch{console.warn('저장 공간이 부족합니다')}}
+const settings=$('settings'),surfToggle=$('surfToggle')
+let resetPresses=0,resetting=false
+function updateSettings(){
+  surfToggle.setAttribute('aria-checked',String(!S.surfOff))
+  surfToggle.querySelector('span').textContent=S.surfOff?'꺼짐':'켜짐'
+  $('resetHint').textContent=['세 번 누르면 이 브라우저의 진행 상황과 설정이 모두 삭제됩니다.','두 번 더 누르면 삭제됩니다. 닫으면 취소됩니다.','마지막 확인입니다. 한 번 더 누르면 복구할 수 없습니다.'][resetPresses]
+  $('resetGame').textContent=['데이터 재설정 (0/3)','데이터 재설정 (1/3)','데이터 재설정 (2/3) · 마지막 확인'][resetPresses]
+}
+$('settingsButton').onclick=()=>{
+  if(opening!==null)return
+  clearDirections();resetPresses=0;updateSettings();settings.showModal()
+}
+$('settingsClose').onclick=()=>settings.close()
+surfToggle.onclick=()=>{
+  S.surfOff=!S.surfOff;resetPresses=0;updateSettings();fadeSurf();save()
+}
+$('resetGame').onclick=()=>{
+  if(resetting)return
+  if(++resetPresses<3)return updateSettings()
+  resetting=true
+  try{localStorage.removeItem(key)}
+  catch{resetting=false;resetPresses=0;updateSettings();$('resetHint').textContent='저장 데이터를 삭제하지 못했습니다.';return}
+  location.reload()
+}
+function save(){if(resetting||opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S))}catch{console.warn('저장 공간이 부족합니다')}}
 const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
 let selected=null
 $('bag').innerHTML=ico('bag',36)
@@ -1071,7 +1117,8 @@ function fadeSurf(){
   if(!surfGain)return
   const gain=surfGain.gain,now=audioCtx.currentTime
   gain.cancelScheduledValues(now)
-  gain.setTargetAtTime(document.hidden||S.muted?0:1,now,document.hidden?.06:.65)
+  const silent=document.hidden||S.surfOff||S.muted
+  gain.setTargetAtTime(silent?0:1,now,silent?.06:.65)
 }
 async function startSurf(){
   const ac=audioCtx
@@ -1894,6 +1941,7 @@ for(const btn of $('pad').querySelectorAll('button')){
   btn.oncontextmenu=e=>e.preventDefault()
 }
 onkeydown=e=>{
+if(settings.open){if(e.repeat&&(e.code==='Enter'||e.code==='Space'))e.preventDefault();return}
 if(opening!==null){e.preventDefault();if(!falling&&['Escape','Space','Enter'].includes(e.code))endOpening();return}
 if(e.key==='Escape'&&!$('saltInfo').hidden){saltPrompt(false);return}
 if(e.code==='KeyB'&&!e.repeat){if(modal.open)modal.close();else openBag();return}
@@ -1912,6 +1960,7 @@ const ease=(t,a,b)=>{const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2
 function collapse(){
   if(opening!==null)return
   if(modal.open)modal.close()
+  if(settings.open)settings.close()
   S.fallen=true
   gains.length=0;drag=null;hover=null;$('tip').hidden=true;$('toast').hidden=true
   cancel();centerCamera();save()
