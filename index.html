@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798712654990"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 · 파도섬</title>
+<!doctype html><html lang="ko" data-build="1798713700328"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 · 파도섬</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102532;color:#f4f5ed;font:600 14px "Malgun Gothic",sans-serif;overflow:hidden;--gold:#ffd078;--dim:#abc1c9}header,.row,button,nav,#stock,.tools{display:flex;align-items:center;gap:10px}header{height:76px;background:#102431;padding:0 24px;border-bottom:1px solid #35515e;justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}canvas{image-rendering:pixelated}button{font:inherit;font-weight:bold;cursor:pointer;color:inherit;background:#203c4a;border:1px solid #385463;border-radius:9px;padding:10px;justify-content:center}button:hover,.active{background:#335667;border-color:#77c8c0}button:active{transform:translateY(1px)}#stock{gap:clamp(10px,2vw,40px)}small,.sub{color:var(--dim);font-size:12px;line-height:1.7}b{font-size:15px}main{display:grid;grid-template-columns:1fr 338px;height:calc(100dvh - 76px)}section{position:relative;min-width:0;overflow:hidden}#sea{width:100%;height:100%;cursor:crosshair;touch-action:none}aside{padding:20px;background:#132c39;overflow:auto;scrollbar-width:thin;border-left:1px solid #45616c}article{padding:17px;border:1px solid #466268;border-radius:13px;background:#213f48;margin:0 0 20px}h2{font-size:19px;margin:13px 0 6px}p{margin:5px 0 11px;line-height:1.65;color:#c8d9dc;font-size:13px}.gold{color:var(--gold)}.between{justify-content:space-between}.panel{position:absolute;background:#102936f5;border:1px solid #4b6b74;box-shadow:0 4px 0 #082d4240;border-radius:12px;padding:13px}.bars{left:18px;top:18px;width:192px}.bars .row{height:26px;font-size:12px}.track{height:8px;background:#0b202c;border-radius:4px;flex:1;overflow:hidden}.track i{display:block;height:100%;border-radius:4px}.tools,#toast,#hint{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap}.tools{padding:7px}.tools button{padding:6px 10px;font-size:13px}kbd{color:#bad1d3;background:#112933;padding:3px 6px;border-radius:4px}#toast{bottom:100px;pointer-events:none;color:#ffe09a}#tip{pointer-events:none;padding:7px 11px;font-size:13px}nav{gap:4px;border-bottom:1px solid #385360;margin-bottom:14px}nav button{flex:1;border:none;background:none;color:#a5bec7;border-radius:0;padding:12px 0}nav .active{background:none;color:var(--gold);box-shadow:inset 0 -3px var(--gold)}.item{display:flex;gap:11px;align-items:center;padding:13px 10px;background:#1b3644;border:1px solid #324e5a;margin:9px 0;border-radius:10px}.item>div{flex:1}.item button{font-size:12px;padding:8px}.ready{background:#ffce76;border-color:#ffc154;color:#392b1b}.ready:hover{background:#ffe09b}.icon{background:#102935;border-radius:8px;padding:4px}.muted{color:#91abba}.good{color:#79e5bd}dialog{color:white;background:#152f3e;border:1px solid #557887;border-radius:15px;width:420px;padding:25px}dialog::backdrop{background:#03182399}#location{right:18px;top:18px;padding:10px 14px;font-weight:bold}.bars span{width:27px;text-align:right}#history{margin-top:24px;border-top:1px solid #395461;padding-top:14px}#history p{font-size:12px;color:#9db9c3}#save{font-size:11px;color:#79cfb3}
 @media(max-width:1050px){main{grid-template-columns:1fr 290px}aside{padding:12px}header{padding:0 10px}#stock .row{gap:3px}#stock small,#save,kbd{display:none}.bars{transform:scale(.83);transform-origin:top left}}
@@ -168,7 +168,11 @@ aside{min-width:0;overflow-wrap:anywhere}
 #workshop button:disabled{opacity:.52}
 #workshop img{image-rendering:pixelated}
 #benchList{display:grid;gap:8px;margin-top:12px}
-#workshop::backdrop{background:#03121888}
+#workshop::backdrop,#batch::backdrop{background:#03121888}
+#batch{width:min(340px,92vw);padding:20px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:8px}
+#batch button{background:#285550;color:#ffefc9;min-height:42px}
+#batch input{width:90px;text-align:center;font:inherit;padding:10px;background:#fff6d5;color:inherit;border:1px solid #855832}
+#batch .row{justify-content:space-between;margin-top:14px}
 </style>
 <div id="opening"><canvas id="cinema"></canvas></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div class="row" id="clockGroup"><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div>
 <button id="settingsButton" aria-label="설정" title="설정" aria-haspopup="dialog">
@@ -200,6 +204,19 @@ M210 24q-21-20-32 3l10-6 2 2 4-3 7 2zM209 24q-26-2-27 20l9-10 3 1 6-8zM210 23q4-
 <path d="M41 70l29 2 30-6-10 13-37 1zM70 71V24l11 4-11 3M66 32L44 65l22 2q-7-18 0-35zM73 34q16 13 21 28l-21 5q7-16 0-33zM53 75l35-1m-32 3h21"/>
 <path d="M112 35q6-2 9 4 2-7 9-7m12 18q5 0 7 4 1-5 6-6M98 21q5 0 7 3 1-5 6-6"/>
 </svg></aside></main>
+<dialog id="batch" aria-labelledby="batchTitle">
+<form onsubmit="event.preventDefault();craftBatch()">
+<strong id="batchTitle">끈을 몇 개 만들까요?</strong>
+<div class="row">
+<button type="button" aria-label="수량 줄이기" onclick="$('amount').stepDown();updateBatch()">−</button>
+<input id="amount" type="number" aria-label="제작 수량" min="1" step="1" required oninput="updateBatch()">
+<button type="button" aria-label="수량 늘리기" onclick="$('amount').stepUp();updateBatch()">+</button>
+<button type="button" onclick="$('amount').value=$('amount').max;updateBatch()">최대</button>
+</div>
+<p id="batchCost"></p>
+<div class="row"><button type="button" onclick="$('batch').close()">취소</button><button id="batchConfirm">제작</button></div>
+</form>
+</dialog>
 <dialog id="workshop" aria-labelledby="benchTitle">
 <div class="row between"><strong id="benchTitle">기초 제작대</strong><button aria-label="닫기" onclick="$('workshop').close()">✕</button></div>
 <div id="benchList"></div>
@@ -1057,6 +1074,7 @@ function drawWorkshop(){
  $('benchList').innerHTML=Object.keys(recipes).filter(k=>recipes[k][3]==='bench').map(k=>recipeCard(k,true)).join('')
 }
 function render(){
+if($('batch').open)updateBatch()
 observe()
 balanceFood()
 renderVitals()
@@ -1091,13 +1109,39 @@ $('history').innerHTML='<b>항해 일지</b>';for(let msg of S.log){let p=docume
 $('tools').innerHTML=['build','cook'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
 }
 function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
+function updateBatch(){
+  const amount=$('amount')
+  const leaves=recipes.weave[2][7]
+  amount.max=Math.floor(S.r[7]/leaves)
+  const valid=amount.validity.valid
+  $('batchConfirm').disabled=!valid
+  $('batchCost').textContent='보유 잎 '+S.r[7]+'개 · 최대 '+amount.max+'개 제작'+
+    (valid?' · 잎 '+amount.valueAsNumber*leaves+'개 사용':'')
+}
+function craftBatch(){
+  if(!$('batch').open)return
+  updateBatch()
+  if(!$('amount').validity.valid)return
+  const quantity=$('amount').valueAsNumber
+  pay(recipes.weave[2].map(cost=>cost*quantity))
+  S.r[6]+=quantity
+  $('batch').close()
+  say('끈 +'+quantity)
+  render()
+  save()
+}
 function make(k){
 const [name,,c,pre]=recipes[k]
 if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
 if(gearNotes[k]&&has(k))return
 if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
 if(!can(c))return say('재료가 부족합니다')
-if(k==='weave'){pay(c);S.r[6]++;say('끈 +1',true);render();save();return}
+if(k==='weave'){
+  $('amount').value=1
+  updateBatch()
+  $('batch').showModal()
+  return
+}
 cancel();started=true
 if(!buildTimes[k]){pay(c);S.gear[k]=true;save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
 else{if($('workshop').open)$('workshop').close();place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
@@ -2007,7 +2051,7 @@ for(const btn of $('pad').querySelectorAll('button')){
   btn.oncontextmenu=e=>e.preventDefault()
 }
 onkeydown=e=>{
-if($('workshop').open)return
+if($('workshop').open||$('batch').open)return
 if(settings.open){if(e.repeat&&(e.code==='Enter'||e.code==='Space'))e.preventDefault();return}
 if(opening!==null){e.preventDefault();if(!falling&&['Escape','Space','Enter'].includes(e.code))endOpening();return}
 if(e.key==='Escape'&&!$('saltInfo').hidden){saltPrompt(false);return}
@@ -2025,6 +2069,7 @@ let opening=0,falling=false
 const curtain=$('opening'),film=$('cinema'),screenPen=film.getContext('2d')
 const ease=(t,a,b)=>{const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2*f)}
 function collapse(){
+  if($('batch').open)$('batch').close()
   if(opening!==null)return
   if(modal.open)modal.close()
   if($('workshop').open)$('workshop').close()
