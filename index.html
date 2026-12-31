@@ -182,7 +182,7 @@ function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
 // Work poses use the same 40-unit skeleton as walking. Hands and tools
 // share a grip point, while the feet stay planted beneath the hips.
-const toolSwing=k=>k==='tree'||k==='boulder'
+const toolSwing=k=>k==='tree'||k==='boulder'||k==='build'
 const chopContact=.66
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function axeSwing(f){
@@ -205,7 +205,9 @@ function workPose(job,dx,dy){
   if(k==='cook'){
     Object.assign(pose,{bend:4+contact,lean:dx*.34,x:side*8,y:25+dy*4+contact*2,angle:dy*.9+.16*lift})
   }else if(k==='build'){
-    Object.assign(pose,{bend:2+4*contact,lean:dx*(.08+.45*contact),x:side*(7+5*contact),y:15+contact*(12+dy*6),angle:-1.45+contact*(1.7+.9*dy)})
+    const hit=axeSwing(phase),reach=Math.floor(time/workInterval.build)%2
+    Object.assign(pose,{contact:hit,bend:4*hit,lean:dx*(.75*hit-.21),
+      x:side*(6+hit*(9+reach)),y:10+hit*(17-reach*2),angle:-1.84+hit*2.22})
   }else if(toolSwing(k)){
     const hit=axeSwing(phase)
     Object.assign(pose,{contact:hit,bend:3*hit,lean:dx*(hit*.76-.26),x:side*(4+10*hit),y:12+hit*12,angle:-1.94+hit*2.09})
@@ -222,7 +224,7 @@ function workPose(job,dx,dy){
   }
   if(dy){
     // In front/back views project the reach into depth instead of stretching arms sideways.
-    const front=dy>0, strike=toolSwing(k)||k==='build', two=k==='wreck'
+    const front=dy>0, strike=toolSwing(k), two=k==='wreck'
     const down=two?1-pose.pull:1-lift
     const reach=strike?pose.contact:k==='fish'?1-pose.reel:k==='cook'?.45+.16*contact:down
     pose.dip=reach
@@ -328,6 +330,12 @@ function workHands(p,shirt){
     else{box(0,-3,5,5,'#bc3521');box(1,-3,3,3,'#ff8541');box(2,-5,3,2,'#4b8a36')}
   }
   pen.restore()
+}
+function leafShoe(x,y){
+  box(x-3.5,y-2,7,4,'#28482e')
+  box(x-3,y-2,6,2.6,'#76aa36')
+  box(x-2,y-1,4,1,'#bfe570')
+  box(x-1,y-2,1.5,3,'#e8c36e')
 }
 function art(k,swing=0,dx=0,dy=0,job=null,torsoOnly=false){
 let d='#352b32',w='#fff5d0',b='#824529',y='#ffbf49',g='#247353'
@@ -457,8 +465,8 @@ if(k==='bush'||k==='bare'){
   }
 }
 if(k==='hero'||k==='npc'){
-const hero=k==='hero',starter=hero&&!S.gear.outfit
-const cloth=starter?'#ec9e64':hero?'#ce482c':'#376696',light=starter?'#ffc18b':hero?'#ff8250':'#719fd0'
+const hero=k==='hero',starter=hero
+const cloth=hero?'#ec9e64':'#376696',light=hero?'#ffc18b':'#719fd0'
 const skin='#ec9e64',shade='#ac5a39'
 pen.save();pen.scale(.5,.5)
 function shortsLeg(x,y,footX,footY,dir){
@@ -467,6 +475,7 @@ function shortsLeg(x,y,footX,footY,dir){
   segment(kneeX,kneeY,footX,footY-1,3,skin)
   box(footX-2.5+dx,footY-1,5.5,2.5,skin)
   box(footX-2.5+dx,footY+1,5.5,1,shade)
+  if(S.gear.leafShoes)leafShoe(footX+dx,footY)
   segment(x,y,kneeX,kneeY,6,'#304555')
   segment(x-1,y,kneeX-1,kneeY,2.6,'#557483')
   box(kneeX+dir-1,kneeY,2,1.6,'#304555')
@@ -569,10 +578,14 @@ box(12,6,16,2,'#914020');box(7,8,26,3,'#754023');box(7,8,25,2,'#eaaa47');box(9,8
 if(pose&&dy)pen.restore()
 if(pose){pen.restore();if(dy>=0)workHands(pose,cloth)}
 pen.restore()}
-if(k==='outfit'){
-  poly('#862e21',1,7,6,3,14,3,19,7,16,11,14,10,14,18,6,18,6,10,4,11)
-  poly('#e15836',2,7,6,3,9,6,12,6,14,3,18,7,16,9,13,8,13,16,7,16,7,8,4,9)
-  box(7,3,6,2,'#ffc767');box(6,13,8,2,'#593722');box(9,13,2,2,'#f9c66a')
+if(k==='leafShoes'){
+  for(const x of [2,11]){
+    const top=x===2?4:2
+    poly('#254833',x,top+3,x+3,top,x+7,top+2,x+7,top+12,x+4,top+14,x,top+12)
+    poly('#76b63a',x+1,top+3,x+3,top+1,x+6,top+3,x+6,top+11,x+3,top+13,x+1,top+11)
+    segment(x+3,top+2,x+4,top+12,1,'#cde873')
+    for(const dy of [5,8])segment(x,top+dy,x+7,top+dy+1,1.6,'#ffc66d')
+  }
 }
 if(k==='pick'){poly(b,2,17,14,3,16,5,5,19);poly('#78909e',2,3,10,2,17,7,19,16,14,10,9,6);poly('#c9e4e8',2,3,10,2,17,7,10,4);box(10,4,4,3,'#566878')}if(k==='axe'){
   poly('#67391c',2,17,14,2,16,4,5,19);segment(4,17,14,4,1.4,'#d39049')
@@ -602,10 +615,10 @@ pen=$('logo').getContext('2d');pen.scale(2,2);art('logo');pen=ctx
 const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
 axe:['돌 도끼','야자수 벌목 가능',[3,0,2,0,0,0,1]],
-outfit:['생존복','제작 즉시 착용 · 옷, 모자, 신발과 배낭',[0,0,0,0,0,0,3],'bench'],
+leafShoes:['잎 신발','제작 즉시 착용',[0,0,0,0,0,0,0,3],'bench'],
 weave:['끈','빈 덤불에서 모은 잎을 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,3]],
-bench:['기초 제작대','낚싯대, 곡괭이, 생존복, 모닥불 해금',[0,5],'axe'],
-rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 시 돌 3개 획득',[4,5,2],'bench'],
+bench:['기초 제작대','낚싯대, 곡괭이, 잎 신발, 모닥불 해금',[0,5],'axe'],
+rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 가능',[4,5,2],'bench'],
 fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
 // Rope is the seventh resource so legacy inventory indices remain stable.
@@ -740,11 +753,16 @@ const gearNotes={
  axe:'돌이 단단히 묶였나? 휘두를 때마다 신경 쓰인다.',
  rod:'방금 찌가 움직였는데… 또 파도였나 보다.',
  pick:'손잡이를 쥐기만 해도 어제 생긴 물집이 따끔거린다.',
- outfit:'주머니가 생겼다! 근데 벌써 모래가 들어 있다.'
+ leafShoes:'발바닥이 폭신하다. 걸을 때마다 풀 냄새도 난다.'
 }
 for(const [k,note] of Object.entries(gearNotes))items[k]=[recipes[k][0],note,null,k]
 S.r[6]??=0
 S.r[7]??=0
+if(S.gear.outfit){
+  S.gear.leafShoes=true
+  delete S.gear.outfit
+  S.log=S.log.map(line=>line.replaceAll('생존복','잎 신발'))
+}
 if(!S.resourceVersion){
   S.maps.forEach((m,j)=>{
     addRopes(m,j,j===S.isle?S.p:null)
@@ -936,9 +954,9 @@ const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
 $('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
-if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','weave','rod','pick','outfit'])){
+if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','weave','leafShoes','rod','pick'])){
  const [name,desc,c,pre]=recipes[k],done=has(k),repeat=tab&&jobs.concat('hut','still','fire').includes(k)
- if(!has(pre)&&!done)continue
+ if((!tab&&done)||(!has(pre)&&!done))continue
  const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
  html+='<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(tab?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" onclick="make(&quot;'+k+'&quot;)">'+(tab?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
 }
@@ -963,12 +981,12 @@ function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearD
 function make(k){
 const [name,,c,pre]=recipes[k]
 if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
-if(k==='outfit'&&has(k))return
+if(gearNotes[k]&&has(k))return
 if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
 if(!can(c))return say('재료가 부족합니다')
 if(k==='weave'){pay(c);S.r[6]++;say('끈 +1',true);render();save();return}
 cancel();started=true
-if(!buildTimes[k]){pay(c);S.gear[k]=true;if(k==='outfit')save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
+if(!buildTimes[k]){pay(c);S.gear[k]=true;save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
 else{place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
 function hire(){if(S.pop>=count('hut')*3)return say('오두막을 더 지으세요');if(!can(rescue()))return say('식량과 물이 부족합니다');pay(rescue());S.pop++;say('생존자가 합류했습니다',true);render()}
 function assign(i,d){if(S.workers[i]+d<0||S.workers[i]+d>3*count(jobs[i]))return say('시설 정원을 확인하세요');if(d>0&&S.workers.reduce((a,b)=>a+b)>=S.pop)return say('대기 중인 주민이 없습니다');S.workers[i]+=d;render()}
@@ -1332,7 +1350,9 @@ if(!fishing&&(place||k==='fire')){
   faceTile(n)
   gathering={n,action,building:place,from:moving,time:0,total:place?buildTimes[place]:6,nextSound:workInterval[action]}
   place='';moving=null
-  collectSound(action);render();return
+  if(action==='build')gathering.nextSound=chopContact*workInterval.build
+  else collectSound(action)
+  render();return
 }
 if(fishing||duration[k]){
   const action=fishing?'fish':k
@@ -1388,7 +1408,7 @@ function finishGather(){
     }
     a.k=building;collectSound(k,true)
     if(building==='bench'&&from===null){
-      tab=0;say('기초 제작대 완성 · 낚싯대, 곡괭이, 생존복, 모닥불 해금',true)
+      tab=0;say('기초 제작대 완성 · 낚싯대, 곡괭이, 잎 신발, 모닥불 해금',true)
     }else say(name+' 건설 완료',true)
     cancel();save();return
   }
@@ -1600,7 +1620,7 @@ function drawGains(){
 function workBar(){
   if(!gathering)return
   const {n,action,time,total}=gathering,x=sx(S.p)+size/2
-  const y=toolSwing(action)&&S.facing[1]<0?sy(S.p)+size+34:sy(S.p)-size*.5
+  const y=toolSwing(action)&&S.facing[1]<0?sy(S.p)+size+34:sy(S.p)-size*(action==='build'?.78:.5)
   const caption={build:'건설',cook:'물고기 굽기',rope:'끈 줍기',tree:'벌목',boulder:'큰 바위 채굴',bush:'열매 채집',bare:'잎 채집',rock:'돌 줍기',wreck:'나무 파편 수집',fish:'낚시'}[action]
   ctx.save()
   ctx.strokeStyle='#ffd078';ctx.lineWidth=2;ctx.strokeRect(sx(n)+2,sy(n)+2,size-4,size-4)
@@ -1618,9 +1638,10 @@ function drawChips(job){
   if(f>=1)return
   const [dx,dy]=S.facing,s=size
   ctx.save()
-  ctx.translate(sx(job.n)+s*(.45-.09*dx),sy(job.n)+s*(.65-.24*dy))
+  if(job.action==='build')ctx.translate(sx(job.n)+s*(.5-.32*dx),sy(job.n)+s*(.63-.26*dy))
+  else ctx.translate(sx(job.n)+s*(.45-.09*dx),sy(job.n)+s*(.65-.24*dy))
   ctx.globalAlpha=1-f*f
-  for(let i=0;i<8;i++){
+  for(let i=0;i<(job.action==='build'?5:8);i++){
     const speed=.45+(i*7%5)*.15
     const x=(i%2?1:-1)*speed*f*.62-dx*f*.17
     const y=f*(1.15*f-.72-(i*3%7)*.14)
@@ -1738,10 +1759,15 @@ if(k){
 if(gathering?.action==='build'){
  const {n,building,time,total}=gathering,x=sx(n),y=sy(n),f=time/total
  ctx.save()
- ctx.globalAlpha=.22+.68*f;sprite(building,x+s/2,y+s*.94,s)
+ const beat=time/workInterval.build-chopContact
+ const bounce=beat<0||reducedMotion.matches?0:Math.sin(beat%1*24)*Math.exp(-beat%1*8)
+ const progress=Math.min(1,(Math.floor(beat)+1)*workInterval.build/total)
+ ctx.globalAlpha=.2;sprite(building,x+s/2,y+s*.94,s)
  ctx.globalAlpha=1
- for(const u of [.13,.82])box(x+u*s,y+s*(.7-.5*f),s*.07,s*(.22+.5*f),'#80482b')
- for(let i=0;i<=Math.floor(f*3);i++)box(x+s*.1,y+s*(.84-.15*i),s*.8,s*.07,'#e8aa63')
+ for(const u of [.12,.81])box(x+u*s,y+s*(.71-.55*f),s*.07,s*(.22+.55*f),'#80482b')
+ for(let i=0;i<=Math.floor(f*3);i++)box(x+s*.1,y+s*(.84-.18*i),s*.8,s*.07,'#e8aa63')
+ ctx.beginPath();ctx.rect(x,y+s*(.94-progress),s,s*progress);ctx.clip()
+ sprite(building,x+s/2,y+s*(.94+.055*bounce),s)
  ctx.restore()
 }
 if(gathering?.action==='cook'){
@@ -1873,7 +1899,7 @@ function endOpening(){
 }
 if(S.fallen){rescuePlayer()}else if(hasPlayer){opening=null;curtain.remove()}
 function fallPose(){
- const t=(6.1-opening)/1.6,starter=!S.gear.outfit
+ const t=(6.1-opening)/1.6
  const knees=ease(t,.36,.92),tip=ease(t,.81,1.43)**2
  const impact=reducedMotion.matches?0:Math.sin(Math.PI*ease(t,1.43,1.67))
  const sway=reducedMotion.matches?0:Math.sin(t*8)*.12*(1-knees)
@@ -1888,8 +1914,8 @@ function fallPose(){
    const kneeX=4*d*(1-knees)+4*knees-14*tip,kneeY=-7+4*knees
    const footX=4*d*(1-knees)-5*knees-14*tip,footY=-2+d*knees
    segment(hx+2*d,hy,kneeX,kneeY,5,'#446071')
-   segment(kneeX,kneeY,footX,footY,5,starter?'#ec9e64':'#253442')
-   box(footX-3,footY-2,7,4,starter?'#df915b':'#392824')
+   segment(kneeX,kneeY,footX,footY,5,'#ec9e64')
+   if(S.gear.leafShoes)leafShoe(footX,footY);else box(footX-3,footY-2,7,4,'#df915b')
  }
  ctx.save();ctx.translate(hx,hy);ctx.rotate(angle)
  ctx.beginPath();ctx.rect(-20,-32,40,33);ctx.clip()
@@ -1901,13 +1927,12 @@ function fallPose(){
    const handX=(d*8+4*knees)*(1-brace)+(11+d*3)*brace+(2+d*2)*release
    const handY=(-10+6*knees)*(1-brace)+(-2+d)*brace
    const ex=(ax+handX)/2-2*knees,ey=Math.min(-2,(ay+handY)/2+1.6)
-   segment(ax,ay,ex,ey,4.6,starter?'#ec9e64':'#d64d2b')
+   segment(ax,ay,ex,ey,4.6,'#ec9e64')
    segment(ex,ey,handX,handY,3.6,'#ffc17c')
  }
  ctx.restore()
 }
 function wakePose(){
- const starter=!S.gear.outfit
  const t=opening,s=size,rise=ease(t,2.2,3.35),stand=ease(t,3.5,4.8)
  const angle=1.53-.64*rise-.89*stand
  const x=sx(S.p)+s*.5,y=sy(S.p)+s*.9
@@ -1917,8 +1942,8 @@ function wakePose(){
  for(const d of [-1,1]){
    const kx=hx-6+9*rise+(d*4-3)*stand,ky=-3-4*rise-stand
    const fx=(-19+4*rise)*(1-stand)+4*d*stand,fy=-2+d*(1-stand)
-   segment(hx+d*2,hy,kx,ky,5,'#446071');segment(kx,ky,fx,fy,5,starter?'#ec9e64':'#253442')
-   box(fx-3,fy-2,7,4,starter?'#df915b':'#392824')
+   segment(hx+d*2,hy,kx,ky,5,'#446071');segment(kx,ky,fx,fy,5,'#ec9e64')
+   if(S.gear.leafShoes)leafShoe(fx,fy);else box(fx-3,fy-2,7,4,'#df915b')
  }
  // Pivot the upper body at the hips, then push up from both hands.
  ctx.save();ctx.translate(hx,hy+.45*Math.sin(t*5)*(1-rise));ctx.rotate(angle)
@@ -1929,7 +1954,7 @@ function wakePose(){
    const ax=hx+8*Math.sin(angle)+d*7*Math.cos(angle),ay=hy-8*Math.cos(angle)+d*2*Math.sin(angle)
    const handX=(13+d*5)*(1-stand)+d*8*stand,handY=-2-9*stand
    const ex=(ax+handX)/2-2*(1-stand),ey=(ay+handY)/2+1
-   segment(ax,ay,ex,ey,4.6,starter?'#ec9e64':'#d64d2b');segment(ex,ey,handX,handY,3.6,'#ffc17c')
+   segment(ax,ay,ex,ey,4.6,'#ec9e64');segment(ex,ey,handX,handY,3.6,'#ffc17c')
  }
  ctx.restore()
 }
