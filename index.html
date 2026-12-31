@@ -176,7 +176,7 @@ M210 24q-21-20-32 3l10-6 2 2 4-3 7 2zM209 24q-26-2-27 20l9-10 3 1 6-8zM210 23q4-
 </dialog>
 <script>
 const $=id=>document.getElementById(id), sea=$('sea'),ctx=sea.getContext('2d'),modal=$('modal')
-const resources=['나무 파편','목재','돌','식량','물','주화','끈','잎'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v5'
+const resources=['나무 파편','목재','돌','식량','물','주화','끈','잎'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v6'
 let pen=ctx
 function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
@@ -677,7 +677,7 @@ let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0,
 let hasPlayer=false
 try{
   // Retire pre-reset game saves without touching other site storage.
-  for(const oldKey of ['castaway_v1','castaway_v2','castaway_v3','castaway_v4','islandAwake'])localStorage.removeItem(oldKey)
+  for(const oldKey of ['castaway_v1','castaway_v2','castaway_v3','castaway_v4','castaway_v5','islandAwake'])localStorage.removeItem(oldKey)
   const data=JSON.parse(localStorage.getItem(key))
   if(data?.maps?.[data.isle]?.[data.p]&&Array.isArray(data.r)&&Array.isArray(data.v)){
     S=data
@@ -1396,12 +1396,17 @@ function finishGather(){
   if(k==='tree')gainFood('coconut',1)
   showGain(n,(k==='bush'?'섬 열매':resources[i])+' +'+gain,k==='tree'?'코코넛 +1':'')
   a.k=k==='bush'?'bare':null
+  if(hover===n){
+    if(k==='bush')$('tip').textContent=labels.bare+' · '+duration.bare+'초'
+    else $('tip').hidden=true
+  }
   if(k==='tree'||k==='bush'||k==='bare'){
     regrowth.set(a,{m:map(),n})
     a.regen=k==='bare'?'leaves':k
     a.at=S.t+(k==='tree'?60:35)
   }
   render()
+  if(k==='bush'||k==='bare')save()
 }
 function tick(dt){
 if(document.hidden||opening!==null)return
