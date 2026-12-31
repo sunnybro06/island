@@ -1428,11 +1428,10 @@ function route(n,start=S.p,water=false){
 function go(n){
   clearDirections()
   if(!(n in memory()))return say('먼저 가까이 이동해 탐험하세요')
-  if(place&&!visible.has(n))return say('시야 안에서만 건설할 수 있습니다')
   const water=!map()[n]
   if(water&&place)return say('섬 안의 타일을 선택하세요')
 
-  if(place&&map()[n].k)return say('빈 땅에만 지을 수 있습니다')
+  if(place&&memory()[n])return say('빈 땅에만 지을 수 있습니다')
   if(memory()[n]==='boulder'&&!has('pick'))return say('큰 바위를 캐려면 곡괭이가 필요합니다')
   if(gathering?.n===n)return
   // Preserve the active step and its interpolation when redirecting.
@@ -1874,7 +1873,7 @@ for(let n of tiles){let x=sx(n),y=sy(n),a=m[n],v=(n*37%13)%3
 box(x,y,s,s,a.s?'#dcb673':'#69a756');box(x,y,s-1,s-1,(a.s?['#f7d592','#ffdf9d','#fbd995']:['#94cd61','#9ed668','#8ccb60'])[v])
 for(let j=1;j<=4;j++){let u=x+3+(n*7*j)%(s-6),l=y+3+(n*19*j)%(s-6);box(u,l,3,2,a.s?'#e9bd7e':'#77b550');if(!a.s&&j===1)box(u+2,l-3,2,3,'#77b550')}
 if(n%11===0&&!a.s){box(x+6,y+9,4,4,'#fff9be');box(x+11,y+6,3,3,'#ffb335')}
-if((n===hover||target===n)&&n in memory()){box(x,y,s,s,'#fffbd449');ctx.strokeStyle=place&&visible.has(n)&&a.k?'#ff734e':'#fff6c1';ctx.lineWidth=3;ctx.strokeRect(x+1,y+1,s-3,s-3)}
+if((n===hover||target===n)&&n in memory()){box(x,y,s,s,'#fffbd449');ctx.strokeStyle=place&&memory()[n]?'#ff734e':'#fff6c1';ctx.lineWidth=3;ctx.strokeRect(x+1,y+1,s-3,s-3)}
 if(path.includes(n))box(x+s*.45,y+s*.45,5,5,'#fff8cd')}
 function person(n,k){const next=path[0]??n,dx=X(next)-X(n),dy=Y(next)-Y(n)
 let f=travel/stride,lift=Math.sin(Math.PI*f)
@@ -1939,7 +1938,7 @@ if(falling)fallPose();else if(opening!==null&&opening<4.8)wakePose();else person
 if(toolSwing(gathering?.action))drawChips(gathering)
 let open=tiles.filter(n=>!m[n].k&&n!==home)
 for(let i=0;i<Math.min(12,S.pop,open.length);i++){let n=open[(i*23)%open.length],b=near(n).find(a=>open.includes(a)&&a!==S.p);if(n===S.p||!b||!visible.has(n)||!visible.has(b))continue;let f=(1+Math.sin(S.t*1.3+i))/2;sprite('npc',sx(n)+s/2+(sx(b)-sx(n))*f,sy(n)+s*.9+(sy(b)-sy(n))*f,s*.94)}
-if(place&&visible.has(hover)&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
+if(place&&hover in memory()&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
 fogMask(view);workBar();drawGains()
 }
 function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 물고기 굽기 6초':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
