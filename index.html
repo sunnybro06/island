@@ -132,20 +132,21 @@ aside{min-width:0;overflow-wrap:anywhere}
   #injury{transition:none}
 }
 
-#effects{position:absolute;top:149px;left:18px;z-index:3}
-#effects[hidden],#saltInfo[hidden]{display:none}
-#thirst{position:relative;width:42px;height:42px;padding:3px;background:#532c26;border:2px solid #f5ac61;border-radius:5px;box-shadow:0 2px 5px #0009}
-#thirst img{image-rendering:pixelated}
-#thirst b{position:absolute;bottom:1px;right:3px;font-size:11px;color:white;text-shadow:1px 1px 2px black}
-#thirstInfo{left:48px;top:0;width:208px;font-size:13px;line-height:1.65;pointer-events:none}
+#effects{display:flex;gap:5px;position:absolute;top:149px;left:18px;z-index:3}
+#effects [hidden],#effects[hidden],#saltInfo[hidden]{display:none}
+#thirst,#bleed{position:relative;width:42px;height:42px;padding:3px;background:#532c26;border:2px solid #f5ac61;border-radius:5px;box-shadow:0 2px 5px #0009}
+#thirst img,#bleed img{image-rendering:pixelated}
+#thirst b,#bleed b{position:absolute;bottom:1px;right:3px;font-size:11px;color:white;text-shadow:1px 1px 2px black}
+#bleed{background:#481e23;border-color:#ff8070}
+#thirstInfo,#bleedInfo{left:calc(100% + 6px);top:0;width:208px;font-size:13px;line-height:1.65;pointer-events:none}
 
 #saltInfo{left:50%;bottom:96px;transform:translateX(-50%);width:min(310px,92%);z-index:4;text-align:center;line-height:1.6}
 #saltInfo .row{justify-content:center;margin-top:10px}
-#saltInfo small,#thirstInfo small{color:#f9d6aa}
+#saltInfo small,#thirstInfo small,#bleedInfo small{color:#f9d6aa}
 #saltInfo button{font-size:13px;padding:7px 14px}
 #saltInfo .risk{background:#8e392e;border-color:#ea9763}
 @media(max-width:1050px){#effects{top:133px}}
-@media(max-width:760px){#effects{left:6px;top:98px}#thirst{width:35px;height:35px}#thirstInfo{left:40px}#saltInfo{bottom:52px}}
+@media(max-width:760px){#effects{left:6px;top:98px}#thirst,#bleed{width:35px;height:35px}#thirstInfo,#bleedInfo{max-width:calc(100vw - 100px)}#saltInfo{bottom:52px}}
 #saltInfo [hidden]{display:none}
 #saltInfo{bottom:24px}#saltInfo .row{gap:6px}
 @media(max-width:760px),(pointer:coarse){#saltInfo{bottom:50%;transform:translate(-50%,50%)}#saltInfo button{padding:8px 10px}#tools{left:55%}}
@@ -175,6 +176,8 @@ aside{min-width:0;overflow-wrap:anywhere}
 </dialog>
 <main><section><canvas id="sea"></canvas><div id="injury" aria-hidden="true"></div><div id="bars" class="bars panel"></div><div id="effects" hidden>
 <button id="thirst" aria-label="갈증 효과" aria-expanded="false" onclick="toggleThirst()"></button>
+<button id="bleed" aria-label="출혈 효과" aria-expanded="false" onclick="toggleBleed()" hidden></button>
+<div class="panel" id="bleedInfo" hidden><b style="color:#ff9785">출혈</b> · <span id="bleedRemaining"></span><br>날카로운 나무 파편에 손을 베었습니다.<br><small>10초 동안 매초 체력 −1<br>출혈 중에는 체력이 자연 회복되지 않습니다.</small></div>
 <div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 다시 마실 수 있습니다.</small></div></div>
 <div id="saltInfo" class="panel" hidden>
 <b id="waterQuestion">바닷물을 마실까요?</b><br>
@@ -376,6 +379,11 @@ if(k===6||k==='rope'||k==='weave'){
     pen.setLineDash([1.1,1.35]);pen.strokeStyle='#ffdb84';pen.stroke();pen.setLineDash([])
   }
   segment(14,9,17,16,2.5,'#8d572e');segment(14,9,17,16,1.2,'#ffd481')
+}
+if(k==='bleed'){
+ poly('#922033',10,1,17,11,17,15,14,19,6,19,3,15,3,11)
+ poly('#ec3d44',10,2,16,11,15,15,12,17,7,17,4,14,4,11)
+ box(6,10,2,4,'#ffb4a1');box(7,8,2,2,'#fff2ce')
 }
 if(k==='thirst'){
  poly('#ffb457',9,1,16,11,15,16,11,19,5,18,2,14,3,10)
@@ -923,11 +931,20 @@ function output(i){return S.workers[i]*(S.lv[i]+Math.floor(S.phase/10))*(i<S.map
 const rescue=()=>[0,0,0,8+S.pop*2,5+S.pop],upgrade=i=>[0,S.lv[i]*25,S.lv[i]*18,0,0,S.lv[i]**2*15],voyage=()=>{let n=S.maps.length;return [100*n,500*n,350*n,150*n,120*n,500*n*n]},order=()=>{let c=[0,0,0,0,0];c[S.order%5]=40+10*S.order;return c}
 const shoreTile=()=>near(S.p).find(n=>!map()[n])
 $('thirst').innerHTML=ico('thirst',31)+'<b id="saltSeconds"></b>'
+const bleedChance=.15,bleedDuration=10
+$('bleed').innerHTML=ico('bleed',31)+'<b id="bleedSeconds"></b>'
+function toggleBleed(){
+  if($('bleedInfo').hidden&&!$('thirstInfo').hidden)toggleThirst()
+  $('bleedInfo').hidden=!$('bleedInfo').hidden
+  $('bleed').setAttribute('aria-expanded',String(!$('bleedInfo').hidden))
+}
 function toggleThirst(){
+  if($('thirstInfo').hidden&&!$('bleedInfo').hidden)toggleBleed()
   $('thirstInfo').hidden=!$('thirstInfo').hidden
   $('thirst').setAttribute('aria-expanded',String(!$('thirstInfo').hidden))
 }
 function saltPrompt(open){
+  if(open&&!$('bleedInfo').hidden)toggleBleed()
   if(open&&!$('thirstInfo').hidden)toggleThirst()
   if(open&&S.thirst&&!has('rod'))say('갈증이 가실 때까지 바닷물을 마실 수 없습니다')
   $('saltInfo').hidden=!open
@@ -940,7 +957,14 @@ function updateEffects(){
   $('saltCost').hidden=!!S.thirst
   $('fishHere').hidden=!has('rod')
   $('waterQuestion').textContent=S.thirst?'갈증이 가실 때까지 마실 수 없습니다.':'바닷물을 마실까요?'
-  $('effects').hidden=!S.thirst
+  $('effects').hidden=!S.thirst&&!S.bleed
+  $('thirst').hidden=!S.thirst
+  $('bleed').hidden=!S.bleed
+  if(S.bleed){
+    const seconds=Math.ceil(bleedDuration-S.bleed.elapsed)
+    $('bleedSeconds').textContent=seconds
+    $('bleedRemaining').textContent=seconds+'초 남음'
+  }else if(!$('bleedInfo').hidden)toggleBleed()
   if(S.thirst){
     const seconds=Math.ceil(30-S.thirst.elapsed)
     $('saltSeconds').textContent=seconds
@@ -965,6 +989,17 @@ function drinkSea(){
   if(!S.v[0])return collapse()
   showGain(S.p,'수분 +'+Math.round(S.v[2]-before),'체력 −20')
   renderVitals();save()
+}
+function tickBleed(dt){
+  const old=S.bleed.elapsed
+  const elapsed=Math.min(bleedDuration,old+dt)
+  const hits=Math.floor(elapsed)-Math.floor(old)
+  S.bleed.elapsed=elapsed
+  if(elapsed>=bleedDuration)S.bleed=null
+  if(hits){
+    S.v[0]=Math.max(0,S.v[0]-hits)
+    renderVitals()
+  }
 }
 function tickThirst(dt){
   if(!S.thirst)return
@@ -1486,6 +1521,10 @@ function finishGather(){
   collectSound(k,true)
   if(k==='bush')gainFood('berries',gain)
   else S.r[i]+=gain
+  if(k==='wreck'&&!S.bleed&&Math.random()<bleedChance){
+    S.bleed={elapsed:0}
+    say('나무 파편에 손을 베었다! · 출혈 10초')
+  }
   if(k==='tree')gainFood('coconut',2)
   showGain(n,(k==='bush'?'섬 열매':resources[i])+' +'+gain,k==='tree'?'코코넛 +2':'')
   a.k=k==='bush'?'bare':null
@@ -1503,7 +1542,7 @@ function finishGather(){
     a.at=S.t+(k==='tree'?60:35)
   }
   render()
-  if(k==='bush'||k==='bare')save()
+  if(k==='bush'||k==='bare'||k==='wreck')save()
 }
 function respawnBush(job){
   const m=S.maps[job.isle],active=job.isle===S.isle
@@ -1532,6 +1571,11 @@ if(Math.floor(S.clock)!==previous)updateClock()
 if(!started)return
 if(S.v[0]<=0)return collapse()
 tickThirst(dt)
+const bleeding=!!S.bleed
+if(bleeding){
+  tickBleed(dt)
+  if(S.v[0]<=0)return collapse()
+}
 if(waterPose&&(path.length||gathering||(waterPose.time+=dt)>=waterPose.total))waterPose=null
 for(let j=gains.length-1;j>=0;j--)if((gains[j].age+=dt)>=1.6)gains.splice(j,1)
 if(gathering){
@@ -1578,7 +1622,7 @@ for(const [a,{m,n}] of regrowth){
   regrowth.delete(a)
   delete a.regen;delete a.at
 }
-S.v[0]=Math.min(100,S.v[0]+(Math.min(...S.v.slice(1))<=0?-1:0.4))
+S.v[0]=Math.min(100,S.v[0]+(Math.min(...S.v.slice(1))<=0?-1:bleeding||S.bleed?0:0.4))
 if(S.pop>=3&&S.r[3]>S.pop&&S.r[4]>S.pop){if(S.v[1]<40){const k=['crop','ration','berries','coconut','grilled'].find(k=>S.food[k]);if(k)consume(k,true)}if(S.v[2]<45)consume('water',true)}
 if(S.v[0]<=0)return collapse()
 if(t%12===0)S.workers.forEach((v,i)=>{if(i===0&&S.r[3]&&S.r[4])S.r[6]+=v;if(i===3)gainFood('crop',output(3));else if(i===4||S.r[3]&&S.r[4])S.r[i]+=output(i)})
@@ -1976,7 +2020,7 @@ function rescuePlayer(){
   S.r=S.r.map(retained)
   for(const k in foods)S.food[k]=retained(S.food[k])
   S.r[3]=Object.values(S.food).reduce((sum,v)=>sum+v,0)
-  S.v=[80,55,55];S.steps=S.runSteps=0;S.p=home;S.facing=[0,1];S.thirst=null
+  S.v=[80,55,55];S.steps=S.runSteps=0;S.p=home;S.facing=[0,1];S.thirst=null;S.bleed=null
   delete S.fallen
   S.log.unshift('구조되어 깨어났습니다 · 자원 80% 손실')
   S.log=S.log.slice(0,5)
