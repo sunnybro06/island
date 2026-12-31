@@ -176,7 +176,7 @@ M210 24q-21-20-32 3l10-6 2 2 4-3 7 2zM209 24q-26-2-27 20l9-10 3 1 6-8zM210 23q4-
 </dialog>
 <script>
 const $=id=>document.getElementById(id), sea=$('sea'),ctx=sea.getContext('2d'),modal=$('modal')
-const resources=['나무 파편','목재','돌','식량','물','주화','끈'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v5'
+const resources=['나무 파편','목재','돌','식량','물','주화','끈','잎'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v5'
 let pen=ctx
 function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
@@ -323,6 +323,7 @@ function workHands(p,shirt){
     box(-4,4,8,1,'#506170')
   }else if(p.rising&&phase>.07){
     if(k==='rope'){pen.scale(.46,.46);pen.translate(-5,-9);art(6)}
+    else if(k==='bare'){pen.scale(.46,.46);pen.translate(-5,-9);art(7)}
     else if(k==='rock'){poly('#45525a',-1,1,1,-4,5,-3,6,1,2,3);box(1,-3,3,2,'#cccec6')}
     else{box(0,-3,5,5,'#bc3521');box(1,-3,3,3,'#ff8541');box(2,-5,3,2,'#4b8a36')}
   }
@@ -330,7 +331,14 @@ function workHands(p,shirt){
 }
 function art(k,swing=0,dx=0,dy=0,job=null,torsoOnly=false){
 let d='#352b32',w='#fff5d0',b='#824529',y='#ffbf49',g='#247353'
-if(k===6||k==='rope'){
+if(k===7){
+  poly('#225636',2,18,4,8,10,3,19,1,16,11,10,16)
+  poly('#71b943',3,16,5,8,11,4,18,2)
+  poly('#429743',4,16,17,3,14,11,10,14)
+  segment(1,19,15,5,1.4,'#e1de83')
+  for(let i=0;i<3;i++)segment(6+i*3,14-i*3,6+i*3,9-i*3,.8,'#bada65')
+}
+if(k===6||k==='rope'||k==='weave'){
   for(let j=0;j<3;j++){
     pen.beginPath();pen.ellipse(9,12-2*j,6.6,4.6,-.32,0,Math.PI*2)
     pen.lineWidth=3;pen.strokeStyle='#65391d';pen.stroke()
@@ -595,6 +603,7 @@ const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
 axe:['돌 도끼','야자수 벌목 가능',[3,0,2,0,0,0,1]],
 outfit:['생존복','제작 즉시 착용 · 옷, 모자, 신발과 배낭',[0,0,0,0,0,0,3],'bench'],
+weave:['끈','빈 덤불에서 모은 잎을 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,3],'bench'],
 bench:['기초 제작대','낚싯대, 곡괭이, 생존복, 모닥불 해금',[0,5],'axe'],
 rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 가능 · 작은 돌 획득량 증가',[4,5,2],'bench'],
 fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
@@ -607,22 +616,17 @@ for(const [item,amount] of Object.entries(ropeCosts)){
   cost.push(amount)
 }
 const buildTimes={bench:6,fire:5,still:8,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
-const stages=['axe','bench','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 열매가 자라는 중',rope:'끈',rock:'작은 돌',boulder:'큰 바위',wreck:'나무 파편'}
+const stages=['axe','bench','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 잎 채집',rope:'끈',rock:'작은 돌',boulder:'큰 바위',wreck:'나무 파편'}
 const COLS=128,ROWS=104
 const id=(x,y)=>y*COLS+x,X=n=>n%COLS,Y=n=>Math.floor(n/COLS)
 const near=n=>[n-1,n+1,n-COLS,n+COLS],dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))
 const home=id(15,52),blocked=k=>k==='tree'||k==='boulder'
-const duration={rope:3,wreck:5,tree:9,boulder:12,rock:6,bush:4,fish:7}
+const duration={rope:3,wreck:5,tree:9,boulder:12,rock:6,bare:4,bush:4,fish:7}
 // Only seed untouched tiles, once per island, including pre-update saves.
+const starterRopes=[home+1-COLS,home-3+COLS]
 function addRopes(m,level,player){
-  let seed=8101+level*83
-  for(const n of Object.keys(m).map(Number)){
-    const a=m[n]
-    seed=seed*16807%2147483647
-    if(n===player||n===home||a.k||a.regen)continue
-    if(n===home+1-COLS||n===home-3+COLS||
-       (dist(n,home)>4&&seed/2147483647<(a.s?.13:.025)))a.k='rope'
-  }
+  if(level!==0)return
+  for(const n of starterRopes)if(n!==player&&m[n]&&!m[n].k&&!m[n].regen)m[n].k='rope'
 }
 // Seed compact patches once. Leave starter resources and previously seen tiles alone.
 function addClusters(m,level,seen={}){
@@ -632,7 +636,7 @@ function addClusters(m,level,seen={}){
   for(let attempt=0;attempt<420&&centers.length<32;attempt++){
     const x=10+Math.floor(random()*108),y=9+Math.floor(random()*86),n=id(x,y)
     if(!m[n]||m[n].s||n in seen||dist(home,n)<10||centers.some(p=>dist(p,n)<10))continue
-    const k=['tree','bush','tree','rock','rope','tree'][centers.length%6]
+    const k=['tree','bush','tree','rock','bush','tree'][centers.length%6]
     centers.push(n)
     const radius=k==='tree'?3:2
     for(let u=-radius;u<=radius;u++)for(let v=-radius;v<=radius;v++){
@@ -669,7 +673,7 @@ function world(level){
   addClusters(m,level)
   return m
 }
-let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
+let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
 let hasPlayer=false
 try{
   // Retire pre-reset game saves without touching other site storage.
@@ -723,7 +727,8 @@ const foods={
  crop:['곡물','농장에서 수확한 곡물입니다.',[2,22,0],'crop']
 }
 const materials={
- rope:['끈','땅에 감겨 있는 끈을 주우면 2개를 얻습니다. 한 번 주우면 다시 생기지 않습니다. 공방에서도 생산합니다.',null,6],
+ leaf:['잎','빈 덤불에서 얻은 잎입니다. 기초 제작대에서 잎 3개를 꼬아 끈 1개를 만듭니다.',null,7],
+ rope:['끈','시작 해변에서 주울 수 있습니다. 기초 제작대에서 잎으로 만들거나 공방에서 생산합니다.',null,6],
  scrap:['나무 파편','해변의 나무 파편은 한 번만 주울 수 있습니다. 도구와 시설을 만듭니다.',null,0],
  wood:['목재','야자수를 베어 얻습니다. 건설과 도구 제작에 씁니다.',null,1],
  stone:['돌','작은 돌은 한 번만 주울 수 있습니다. 채석장에서도 생산합니다.',null,2],
@@ -733,6 +738,7 @@ const materials={
 const items={...foods,...materials}
 for(const k of ['axe','rod','pick','outfit'])items[k]=[recipes[k][0],recipes[k][1],null,k]
 S.r[6]??=0
+S.r[7]??=0
 if(!S.resourceVersion){
   S.maps.forEach((m,j)=>{
     addRopes(m,j,j===S.isle?S.p:null)
@@ -744,6 +750,17 @@ if(!S.resourceVersion){
   S.resourceVersion=1
 }
 S.log=S.log.map(line=>line.replaceAll('파편 도끼','돌 도끼'))
+if(!S.ropeLayout){
+  S.maps.forEach((m,j)=>{
+    const known=S.fog?.[j]
+    for(const n in m){
+      if(j===0&&starterRopes.includes(Number(n)))continue
+      if(m[n].k==='rope')m[n].k=null
+      if(known?.[n]==='rope')known[n]=null
+    }
+  })
+  S.ropeLayout=1
+}
 // Restore pending regrowth once. Only these tiles need a timer check.
 const regrowth=new Map()
 for(const m of S.maps)for(const n in m){
@@ -905,7 +922,7 @@ renderVitals()
 $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'')
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):stages.length
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
-let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','제작 탭에서 낚싯대를 만드세요. 바다를 누르면 낚시할 수 있습니다.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
+let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','열매를 딴 덤불에서 잎을 모아 끈을 만들고 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
 let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filter(a=>a!==null):[S.maps.length<5?S.maps.length/5:S.phase/60]
 const unlocked=unlockedTabs()
 if(!unlocked[tab])tab=0
@@ -913,7 +930,7 @@ const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
 $('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
-if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','rod','pick','outfit'])){
+if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','weave','rod','pick','outfit'])){
  const [name,desc,c,pre]=recipes[k],done=has(k),repeat=tab&&jobs.concat('hut','still','fire').includes(k)
  if(!has(pre)&&!done)continue
  const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
@@ -942,7 +959,9 @@ const [name,,c,pre]=recipes[k]
 if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
 if(k==='outfit'&&has(k))return
 if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
-if(!can(c))return say('재료가 부족합니다');cancel();started=true
+if(!can(c))return say('재료가 부족합니다')
+if(k==='weave'){pay(c);S.r[6]++;say('끈 +1',true);render();save();return}
+cancel();started=true
 if(!buildTimes[k]){pay(c);S.gear[k]=true;if(k==='outfit')save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
 else{place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
 function hire(){if(S.pop>=count('hut')*3)return say('오두막을 더 지으세요');if(!can(rescue()))return say('식량과 물이 부족합니다');pay(rescue());S.pop++;say('생존자가 합류했습니다',true);render()}
@@ -1128,7 +1147,7 @@ function stepSound(surface){
     scatter(toe,.068,5,1150,3400,.085)
   }
 }
-const workInterval={build:.75,cook:.84,rope:.68,wreck:.91,tree:1.12,boulder:1.2,rock:.82,bush:.72,fish:1.27}
+const workInterval={build:.75,cook:.84,rope:.68,wreck:.91,tree:1.12,boulder:1.2,rock:.82,bare:.8,bush:.72,fish:1.27}
 let workBus
 function stopWork(){
   if(!workBus)return
@@ -1145,6 +1164,11 @@ function collectSound(k,done=false){
   }
   const bus=done?master:workBus
   const {layer,scatter,thud,leaves}=soundKit(bus)
+  if(k==='bare'){
+    leaves(0,.86)
+    if(done)scatter(.09,.16,5,700,2100,.17)
+    return
+  }
   if(k==='boulder'){
     thud(0,225,1.45)
     layer(0,.065,1090,.43,1.9,.001)
@@ -1320,7 +1344,7 @@ if(fishing||duration[k]){
 }
 if(n!==S.p)return say('목표가 바뀌었습니다')
 else if(k==='bench')change(0)
-else if(k==='bare')say('열매가 다시 열리기까지 '+Math.max(1,Math.ceil(a.at-S.t))+'초')
+
 else if(k==='still'||k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+Math.ceil(a.cool-S.t)+'초');waterPose={action:'water',time:0,total:.92};collectSound('water',true);S.r[4]+=4;a.cool=S.t+10;showGain(n,'물 +4')}
 else if(k){if(k==='beacon'||k==='hut'||jobs.includes(k))change(k==='port'?3:2);say(recipes[k][0]+' · Shift 클릭으로 이전')}
 render()}
@@ -1364,17 +1388,17 @@ function finishGather(){
   }
   if(k==='fish'){collectSound(k,true);gainFood('raw',4);S.fishAt=S.t+7;showGain(n,'안 익힌 물고기 +4');render();return}
   if(a.k!==k||dist(S.p,n)!==1)return
-  const i={wreck:0,tree:1,rock:2,boulder:2,bush:3,rope:6}[k]
-  const gain=k==='boulder'?15+S.isle:k==='rope'?2:[3,5,has('pick')?6:2,3][i]+S.isle
+  const i={wreck:0,tree:1,rock:2,boulder:2,bush:3,rope:6,bare:7}[k]
+  const gain=k==='bare'?3:k==='boulder'?15+S.isle:k==='rope'?2:[3,5,has('pick')?6:2,3][i]+S.isle
   collectSound(k,true)
   if(k==='bush')gainFood('berries',gain)
   else S.r[i]+=gain
   if(k==='tree')gainFood('coconut',1)
   showGain(n,(k==='bush'?'섬 열매':resources[i])+' +'+gain,k==='tree'?'코코넛 +1':'')
   a.k=k==='bush'?'bare':null
-  if(k==='tree'||k==='bush'){
+  if(k==='tree'||k==='bush'||k==='bare'){
     regrowth.set(a,{m:map(),n})
-    a.regen=k
+    a.regen=k==='bare'?'leaves':k
     a.at=S.t+(k==='tree'?60:35)
   }
   render()
@@ -1420,6 +1444,11 @@ if(Math.floor(S.t)===Math.floor(old))return
 let t=Math.floor(S.t)
 for(const [a,{m,n}] of regrowth){
   if(S.t<a.at)continue
+  if(m===map()&&n===gathering?.n)continue
+  if(a.regen==='leaves'&&!a.k){
+    a.k='bare';a.regen='bush';a.at=S.t+35
+    continue
+  }
   if(a.regen==='bush'&&a.k==='bare')a.k='bush'
   else if(a.regen==='tree'&&!a.k&&+n!==home){
     if(m===map()&&(+n===gathering?.n||+n===S.p||+n===target||path.includes(+n)))continue
@@ -1561,7 +1590,7 @@ function workBar(){
   if(!gathering)return
   const {n,action,time,total}=gathering,x=sx(S.p)+size/2
   const y=toolSwing(action)&&S.facing[1]<0?sy(S.p)+size+34:sy(S.p)-size*.5
-  const caption={build:'건설',cook:'물고기 굽기',rope:'끈 줍기',tree:'벌목',boulder:'큰 바위 채굴',bush:'열매 채집',rock:'돌 줍기',wreck:'나무 파편 수집',fish:'낚시'}[action]
+  const caption={build:'건설',cook:'물고기 굽기',rope:'끈 줍기',tree:'벌목',boulder:'큰 바위 채굴',bush:'열매 채집',bare:'잎 채집',rock:'돌 줍기',wreck:'나무 파편 수집',fish:'낚시'}[action]
   ctx.save()
   ctx.strokeStyle='#ffd078';ctx.lineWidth=2;ctx.strokeRect(sx(n)+2,sy(n)+2,size-4,size-4)
   box(x-62,y-27,124,33,'#102532f5')
@@ -1619,7 +1648,7 @@ if(k){
     const pull=Math.sin(Math.PI*Math.min(1,phase*1.4))**2
     const shake=Math.sin(phase*26)*Math.exp(-phase*8)
     ctx.translate(x+s*.5,y+s*.88)
-    if(k==='bush')ctx.rotate(shake*.22)
+    if(k==='bush'||k==='bare')ctx.rotate(shake*.22)
     if(k==='tree'&&!reducedMotion.matches){
       const age=Math.max(0,gathering.time/workInterval.tree-chopContact)%1
       const fall=Math.max(0,1-(gathering.total-gathering.time)/.4)
@@ -1631,7 +1660,7 @@ if(k){
     if(k==='rock'||k==='rope')ctx.translate(0,-s*.045*pull)
     ctx.translate(-x-s*.5,-y-s*.88)
   }
-  if(!buildTimes[k]||visible.has(n))sprite(k,x+s*.5,y+s*.94,s*(k==='tree'?1.26:labels[k]?.92:1.08))
+  if(!buildTimes[k]||visible.has(n))sprite(k,x+s*.5,y+s*.94,s*(k==='tree'?1.26:k==='rope'?.66:labels[k]?.92:1.08))
   ctx.restore()
 }
 }
