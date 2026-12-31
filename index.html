@@ -163,6 +163,12 @@ aside{min-width:0;overflow-wrap:anywhere}
 #resetHint{font-size:13px;line-height:1.5;color:#783123;margin:10px 0}
 @media(max-width:760px){#settingsButton{width:36px;height:36px}#clockGroup{gap:6px}}
 @media(max-width:380px){header .row{gap:4px}#logo{width:26px;height:26px;margin-right:2px}header strong{font-size:17px}#clock{padding:5px 7px}#sun{display:none}}
+#workshop{width:min(460px,95vw);max-height:90dvh;overflow:auto;padding:14px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:8px;--dim:#685034;--gold:#843927}
+#workshop button{background:#285550;color:#ffefc9;border:1px solid #153934}
+#workshop button:disabled{opacity:.52}
+#workshop img{image-rendering:pixelated}
+#benchList{display:grid;gap:8px;margin-top:12px}
+#workshop::backdrop{background:#03121888}
 </style>
 <div id="opening"><canvas id="cinema"></canvas></div><header><div class="row"><canvas id="logo" width="40" height="40"></canvas><strong>표류일지</strong></div><div class="row" id="clockGroup"><div id="clock" class="row" aria-label="게임 시간"><span id="sun"></span><small id="day"></small><time id="hour"></time></div>
 <button id="settingsButton" aria-label="설정" title="설정" aria-haspopup="dialog">
@@ -194,6 +200,10 @@ M210 24q-21-20-32 3l10-6 2 2 4-3 7 2zM209 24q-26-2-27 20l9-10 3 1 6-8zM210 23q4-
 <path d="M41 70l29 2 30-6-10 13-37 1zM70 71V24l11 4-11 3M66 32L44 65l22 2q-7-18 0-35zM73 34q16 13 21 28l-21 5q7-16 0-33zM53 75l35-1m-32 3h21"/>
 <path d="M112 35q6-2 9 4 2-7 9-7m12 18q5 0 7 4 1-5 6-6M98 21q5 0 7 3 1-5 6-6"/>
 </svg></aside></main>
+<dialog id="workshop" aria-labelledby="benchTitle">
+<div class="row between"><strong id="benchTitle">기초 제작대</strong><button aria-label="닫기" onclick="$('workshop').close()">✕</button></div>
+<div id="benchList"></div>
+</dialog>
 <dialog id="modal" aria-labelledby="bagTitle">
 <div class="row between"><strong id="bagTitle">배낭</strong><button aria-label="닫기" onclick="modal.close()">✕</button></div>
 <div id="meters"></div>
@@ -1036,6 +1046,16 @@ function recordStep(){
   }
   renderVitals()
 }
+function recipeCard(k,inWorkshop=false){
+ const building=!!buildTimes[k]
+ const [name,desc,c,pre]=recipes[k],done=has(k),repeat=building&&jobs.concat('hut','still','fire').includes(k)
+ if((!building&&done)||(!has(pre)&&!done))return ''
+ const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
+ return '<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(building?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" '+(inWorkshop&&!can(c)?'disabled ':'')+'onclick="make(&quot;'+k+'&quot;)">'+(building?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
+}
+function drawWorkshop(){
+ $('benchList').innerHTML=Object.keys(recipes).filter(k=>recipes[k][3]==='bench').map(k=>recipeCard(k,true)).join('')
+}
 function render(){
 observe()
 balanceFood()
@@ -1043,7 +1063,7 @@ renderVitals()
 $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'')
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):stages.length
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
-let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','열매를 딴 덤불에서 잎을 모아 끈을 만들고 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
+let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','기초 제작대를 눌러 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
 let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filter(a=>a!==null):[S.maps.length<5?S.maps.length/5:S.phase/60]
 const unlocked=unlockedTabs()
 if(!unlocked[tab])tab=0
@@ -1051,12 +1071,8 @@ const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
 $('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
-if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','weave','leafShoes','rod','pick'])){
- const [name,desc,c,pre]=recipes[k],done=has(k),repeat=tab&&jobs.concat('hut','still','fire').includes(k)
- if((!tab&&done)||(!has(pre)&&!done))continue
- const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
- html+='<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(tab?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" onclick="make(&quot;'+k+'&quot;)">'+(tab?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
-}
+if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe','weave']))html+=recipeCard(k)
+if($('workshop').open)drawWorkshop()
 if(tab===2){
 if(!has('beacon'))html=card('beacon','구조 신호','오두막과 구조 봉화를 지으면 생존자가 찾아옵니다.')
 else{html=card('npc','주민 '+S.pop+' / '+3*count('hut'),cost(rescue()),'구조','hire()',can(rescue()))+'<p>주민 3명부터 여유 식량과 물을 자동 섭취합니다.<br>대기 '+(S.pop-S.workers.reduce((a,b)=>a+b))+'명 · 12초마다 생산<br>주민은 2분마다 식량과 물을 1개씩 소비합니다. 부족하면 농장과 우물만 가동됩니다.</p>'
@@ -1084,7 +1100,7 @@ if(!can(c))return say('재료가 부족합니다')
 if(k==='weave'){pay(c);S.r[6]++;say('끈 +1',true);render();save();return}
 cancel();started=true
 if(!buildTimes[k]){pay(c);S.gear[k]=true;save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
-else{place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
+else{if($('workshop').open)$('workshop').close();place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
 function hire(){if(S.pop>=count('hut')*3)return say('오두막을 더 지으세요');if(!can(rescue()))return say('식량과 물이 부족합니다');pay(rescue());S.pop++;say('생존자가 합류했습니다',true);render()}
 function assign(i,d){if(S.workers[i]+d<0||S.workers[i]+d>3*count(jobs[i]))return say('시설 정원을 확인하세요');if(d>0&&S.workers.reduce((a,b)=>a+b)>=S.pop)return say('대기 중인 주민이 없습니다');S.workers[i]+=d;render()}
 function visit(j){gains.length=0;S.isle=j;S.p=home;centerCamera();cancel()}
@@ -1387,7 +1403,7 @@ let seaTarget=null
 function route(n,start=S.p,water=false){
   const seen=memory(),m=map()
   if(!(n in seen)||!(start in seen))return null
-  const chop=!!duration[seen[n]]||seen[n]==='fire'||!!place
+  const chop=!!duration[seen[n]]||seen[n]==='fire'||seen[n]==='bench'||!!place
   const queue=[start],prev={[start]:null}
   let best=null,score=Infinity
   for(const tile of queue){
@@ -1445,6 +1461,13 @@ if(seaTarget!==null){
   if(edge!==undefined){faceTile(edge);saltPrompt(true)}
   return
 }
+if(!place&&!fishing&&k==='bench'){
+  if(dist(n,S.p)!==1)return say('제작대 옆으로 이동하세요')
+  faceTile(n)
+  drawWorkshop()
+  $('workshop').showModal()
+  return
+}
 if(!fishing&&(place||k==='fire')){
   const action=place?'build':'cook'
   if(dist(n,S.p)!==1||place&&k){cancel();return say('옆 칸에서 작업할 수 없습니다')}
@@ -1471,7 +1494,7 @@ if(fishing||duration[k]){
   return
 }
 if(n!==S.p)return say('목표가 바뀌었습니다')
-else if(k==='bench')change(0)
+
 
 else if(k==='still'||k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+Math.ceil(a.cool-S.t)+'초');waterPose={action:'water',time:0,total:.92};collectSound('water',true);S.r[4]+=4;a.cool=S.t+10;showGain(n,'물 +4')}
 else if(k){if(k==='beacon'||k==='hut'||jobs.includes(k))change(k==='port'?3:2);say(recipes[k][0]+' · Shift 클릭으로 이전')}
@@ -1510,7 +1533,7 @@ function finishGather(){
     }
     a.k=building;collectSound(k,true)
     if(building==='bench'&&from===null){
-      tab=0;say('기초 제작대 완성 · 낚싯대, 곡괭이, 잎 신발, 모닥불 해금',true)
+      tab=0;say('기초 제작대 완성 · 제작대를 눌러 도구를 만드세요',true)
     }else say(name+' 건설 완료',true)
     cancel();save();return
   }
@@ -1985,6 +2008,7 @@ for(const btn of $('pad').querySelectorAll('button')){
   btn.oncontextmenu=e=>e.preventDefault()
 }
 onkeydown=e=>{
+if($('workshop').open)return
 if(settings.open){if(e.repeat&&(e.code==='Enter'||e.code==='Space'))e.preventDefault();return}
 if(opening!==null){e.preventDefault();if(!falling&&['Escape','Space','Enter'].includes(e.code))endOpening();return}
 if(e.key==='Escape'&&!$('saltInfo').hidden){saltPrompt(false);return}
@@ -2004,6 +2028,7 @@ const ease=(t,a,b)=>{const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2
 function collapse(){
   if(opening!==null)return
   if(modal.open)modal.close()
+  if($('workshop').open)$('workshop').close()
   if(settings.open)settings.close()
   S.fallen=true
   gains.length=0;drag=null;hover=null;$('tip').hidden=true;$('toast').hidden=true
