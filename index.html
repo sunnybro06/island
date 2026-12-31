@@ -660,6 +660,15 @@ function addClusters(m,level,seen={}){
     }
   }
 }
+function seedLeafBushes(m,level,seen={}){
+  let seed=8759+level*137
+  for(const key in m){
+    const a=m[key]
+    seed=seed*16807%2147483647
+    if(a.s||a.k||a.regen||key in seen||dist(+key,home)<=4)continue
+    if(seed/2147483647<.035)a.k='bare'
+  }
+}
 function world(level){
   const m={}
   let seed=634+level*81
@@ -684,9 +693,11 @@ function world(level){
   for(const [x,y,k] of [[-2,0,'wreck'],[-3,-1,'wreck'],[2,0,'bush'],[-1,-2,'tree'],[0,2,'rock'],[2,2,'boulder'],[2,-2,'rock'],[-2,2,'bush'],[3,-1,'tree']])m[home+x+y*COLS].k=k
   addRopes(m,level)
   addClusters(m,level)
+  seedLeafBushes(m,level)
+  m[home-2*COLS].k='bare'
   return m
 }
-let S={clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
+let S={leafBushes:true,clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
 let hasPlayer=false
 try{
   // Retire pre-reset game saves without touching other site storage.
@@ -786,9 +797,14 @@ if(!S.ropeLayout){
   S.ropeLayout=1
 }
 // Restore pending regrowth once. Only these tiles need a timer check.
+S.bushReturns??=[]
 const regrowth=new Map()
 for(const m of S.maps)for(const n in m){
-  if(m[n].regen)regrowth.set(m[n],{m,n:Number(n)})
+  const a=m[n]
+  if(a.regen==='leaves'){
+    S.bushReturns.push({isle:S.maps.indexOf(m),from:+n,at:a.at,fruit:true})
+    delete a.regen;delete a.at
+  }else if(a.regen)regrowth.set(a,{m,n:Number(n)})
 }
 S.food??={ration:S.r[3]}
 for(const k in foods)S.food[k]??=0
@@ -1252,6 +1268,10 @@ S.muted=false
 // Store last observed objects separately from the live island.
 S.fog??={}
 if(!S.clusterVersion){S.maps.forEach((m,j)=>addClusters(m,j,S.fog[j]));S.clusterVersion=1}
+if(!S.leafBushes){
+  S.maps.forEach((m,j)=>seedLeafBushes(m,j,S.fog[j]))
+  S.leafBushes=true
+}
 const sight=5,visible=new Set()
 const memory=()=>S.fog[S.isle]??={}
 function clearRay(dx,dy){
@@ -1426,13 +1446,36 @@ function finishGather(){
     if(k==='bush')$('tip').textContent=labels.bare+' · '+duration.bare+'초'
     else $('tip').hidden=true
   }
-  if(k==='tree'||k==='bush'||k==='bare'){
+  if(k==='bare'){
+    S.bushReturns.push({isle:S.isle,from:n,at:S.t+35,fruit:a.regen==='bush'})
+    regrowth.delete(a)
+    delete a.regen;delete a.at
+  }else if(k==='tree'||k==='bush'){
     regrowth.set(a,{m:map(),n})
-    a.regen=k==='bare'?'leaves':k
+    a.regen=k
     a.at=S.t+(k==='tree'?60:35)
   }
   render()
   if(k==='bush'||k==='bare')save()
+}
+function respawnBush(job){
+  const m=S.maps[job.isle],active=job.isle===S.isle
+  // Uniformly sample vacant ground only when a bush is due.
+  let n=null,count=0
+  for(const key in m){
+    const p=+key,a=m[p]
+    if(a.k||a.s||a.regen||p===job.from||dist(p,home)<=4)continue
+    if(active&&(p===S.p||p===target||p===gathering?.n||path.includes(p)))continue
+    if(Math.random()*++count<1)n=p
+  }
+  if(n===null)return false
+  const a=m[n]
+  a.k='bare'
+  if(job.fruit){
+    a.regen='bush';a.at=S.t+35
+    regrowth.set(a,{m,n})
+  }
+  return true
 }
 function tick(dt){
 if(document.hidden||opening!==null)return
@@ -1473,13 +1516,13 @@ while(path.length&&travel>=stride){
 }
 if(Math.floor(S.t)===Math.floor(old))return
 let t=Math.floor(S.t)
+for(let i=S.bushReturns.length-1;i>=0;i--){
+  const job=S.bushReturns[i]
+  if(S.t>=job.at&&respawnBush(job))S.bushReturns.splice(i,1)
+}
 for(const [a,{m,n}] of regrowth){
   if(S.t<a.at)continue
   if(m===map()&&n===gathering?.n)continue
-  if(a.regen==='leaves'&&!a.k){
-    a.k='bare';a.regen='bush';a.at=S.t+35
-    continue
-  }
   if(a.regen==='bush'&&a.k==='bare')a.k='bush'
   else if(a.regen==='tree'&&!a.k&&+n!==home){
     if(m===map()&&(+n===gathering?.n||+n===S.p||+n===target||path.includes(+n)))continue
