@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798736917066"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798780034071"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -160,6 +160,10 @@ aside{min-width:0;overflow-wrap:anywhere}
 #settings{width:min(360px,93vw);padding:20px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:9px;box-shadow:0 14px 60px #03121888}
 #settings::backdrop{background:#04151c99}
 #settings strong{font-family:Batang,serif}
+#volumeRow{margin-top:12px;gap:10px}
+#gameVolume{flex:1;min-width:0;height:40px;accent-color:#206453;cursor:pointer}
+#volumeValue{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+#settings #muteSound{width:44px;height:42px;padding:0;font-size:20px}
 #settings button{border:1px solid #987143;background:#163d41;color:#fff0cc;padding:9px 13px}
 #settings #resetGame{width:100%;background:#893e2c;min-height:44px}
 #settings #surfToggle{background:transparent;color:var(--ink);width:100%;justify-content:space-between;border:none;border-block:1px solid #a98046;border-radius:0;margin:16px 0;padding:14px 0;box-shadow:none}
@@ -186,6 +190,11 @@ aside{min-width:0;overflow-wrap:anywhere}
 </button></div></header>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <div class="row between"><strong id="settingsTitle">설정</strong><button id="settingsClose" aria-label="설정 닫기" autofocus>✕</button></div>
+<div class="row" id="volumeRow">
+<button id="muteSound" aria-label="전체 음소거" aria-pressed="false">🔊</button>
+<input id="gameVolume" type="range" min="0" max="100" step="1" aria-label="전체 소리">
+<output id="volumeValue" for="gameVolume"></output>
+</div>
 <button id="surfToggle" role="switch" aria-label="파도 소리">파도 소리<span></span></button>
 <p id="resetHint" aria-live="polite"></p>
 <button id="resetGame" aria-describedby="resetHint"></button>
@@ -834,6 +843,8 @@ try{
   for(const oldKey of ['castaway_v1','castaway_v2','castaway_v3','castaway_v4','castaway_v5','islandAwake'])localStorage.removeItem(oldKey)
   const data=JSON.parse(localStorage.getItem(key))
   if(typeof data?.surfOff==='boolean')S.surfOff=data.surfOff
+  if(Number.isInteger(data?.volume)&&data.volume>=0&&data.volume<=100)S.volume=data.volume
+  if(Number.isInteger(data?.lastVolume)&&data.lastVolume>0&&data.lastVolume<=100)S.lastVolume=data.lastVolume
   if(data?.maps?.[data.isle]?.[data.p]&&Array.isArray(data.r)&&Array.isArray(data.v)){
     S=data
     hasPlayer=true
@@ -956,11 +967,34 @@ function balanceFood(){
  }
 }
 const settings=$('settings'),surfToggle=$('surfToggle')
+S.volume??=100
+S.lastVolume??=S.volume||100
+const gameVolume=$('gameVolume'),muteSound=$('muteSound')
+function updateVolume(){
+  gameVolume.value=S.volume
+  $('volumeValue').textContent=S.volume
+  muteSound.textContent=S.volume===0?'🔇':S.volume<50?'🔉':'🔊'
+  muteSound.setAttribute('aria-pressed',String(S.volume===0))
+  if(outputGain)outputGain.gain.setTargetAtTime(S.volume/100,audioCtx.currentTime,.012)
+}
+gameVolume.oninput=()=>{
+  S.volume=gameVolume.valueAsNumber
+  if(S.volume)S.lastVolume=S.volume
+  resetPresses=0
+  updateSettings()
+}
+gameVolume.onchange=save
+muteSound.onclick=()=>{
+  gameVolume.value=S.volume?0:S.lastVolume
+  gameVolume.oninput()
+  save()
+}
 let resetPresses=0,resetting=false
 function updateSettings(){
+  updateVolume()
   surfToggle.setAttribute('aria-checked',String(!S.surfOff))
   surfToggle.querySelector('span').textContent=S.surfOff?'꺼짐':'켜짐'
-  $('resetHint').textContent=['세 번 누르면 진행 상황이 삭제되고 파도 소리 설정은 유지됩니다.','두 번 더 누르면 삭제됩니다. 닫으면 취소됩니다.','마지막 확인입니다. 한 번 더 누르면 복구할 수 없습니다.'][resetPresses]
+  $('resetHint').textContent=['세 번 누르면 진행 상황이 삭제되고 소리 설정은 유지됩니다.','두 번 더 누르면 삭제됩니다. 닫으면 취소됩니다.','마지막 확인입니다. 한 번 더 누르면 복구할 수 없습니다.'][resetPresses]
   $('resetGame').textContent=['데이터 재설정 (0/3)','데이터 재설정 (1/3)','데이터 재설정 (2/3) · 마지막 확인'][resetPresses]
 }
 $('settingsButton').onclick=()=>{
@@ -975,7 +1009,7 @@ $('resetGame').onclick=()=>{
   if(resetting)return
   if(++resetPresses<3)return updateSettings()
   resetting=true
-  try{localStorage.setItem(key,JSON.stringify({surfOff:!!S.surfOff}))}
+  try{localStorage.setItem(key,JSON.stringify({surfOff:!!S.surfOff,volume:S.volume,lastVolume:S.lastVolume}))}
   catch{resetting=false;resetPresses=0;updateSettings();$('resetHint').textContent='저장 데이터를 삭제하지 못했습니다.';return}
   location.reload()
 }
@@ -1299,7 +1333,7 @@ function playClip(bus,group,level,rate=1,delay=0,cutoff=6500,lowCut=0){
   src.start(start)
   return true
 }
-let foot=1,audioCtx,master,surfGain,surfLoop
+let foot=1,audioCtx,master,surfGain,surfLoop,outputGain
 function fadeSurf(){
   if(!surfGain)return
   const gain=surfGain.gain,now=audioCtx.currentTime
@@ -1329,7 +1363,7 @@ async function startSurf(){
   surfGain=ac.createGain();surfGain.gain.value=0
   surfLoop=ac.createBufferSource()
   surfLoop.buffer=loop;surfLoop.loop=true
-  surfLoop.connect(volume).connect(surfGain).connect(ac.destination)
+  surfLoop.connect(volume).connect(surfGain).connect(outputGain)
   surfLoop.start()
   fadeSurf()
 }
@@ -1341,7 +1375,10 @@ function enableAudio(){
     if(!audioCtx){
       audioCtx=new AudioContext()
       master=audioCtx.createGain()
-      master.connect(audioCtx.destination)
+      outputGain=audioCtx.createGain()
+      outputGain.gain.value=S.volume/100
+      outputGain.connect(audioCtx.destination)
+      master.connect(outputGain)
       startSurf().catch(()=>console.warn("Surf unavailable"))
       // A quiet, diffuse tail smooths the edges of close impacts.
       const space=audioCtx.createConvolver(),wet=audioCtx.createGain()
@@ -1351,7 +1388,7 @@ function enableAudio(){
         for(let i=0;i<data.length;i++)data[i]=range(-1,1)*Math.min(1,i/900)*(1-i/data.length)**3
       }
       space.buffer=impulse;wet.gain.value=.105
-      master.connect(space).connect(wet).connect(audioCtx.destination)
+      master.connect(space).connect(wet).connect(outputGain)
     }
     if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
   }catch{}
