@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798814318121"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798814838049"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -217,7 +217,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 <div id="saltInfo" class="panel" hidden>
 <b id="waterQuestion">바닷물을 마실까요?</b><br>
 <span id="saltCost"><span style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small></span>
-<div class="row"><button onclick="saltPrompt(false)">취소</button><button id="fishHere" onclick="fishHere()">낚시</button><button id="drinkHere" class="risk" onclick="drinkSea()">마시기</button></div></div>
+<div class="row"><button onclick="saltPrompt(false)">취소</button><button id="fillHere" onclick="fillBucket()">바닷물 담기</button><button id="fishHere" onclick="fishHere()">낚시</button><button id="drinkHere" class="risk" onclick="drinkSea()">마시기</button></div></div>
 <div class="panel row" id="location"></div><button class="panel" id="run" aria-pressed="false" onclick="toggleRun()">달리기</button><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
 <small style="display:block;color:#604c34;margin-top:12px">파도 소리 · <a style="color:inherit" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:NausetBeach.ogg">NausetBeach — Groov3</a> · <a style="color:inherit" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> (발췌·음향 보정·반복 편집)</small>
 <svg class="etch" viewBox="0 0 320 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
@@ -622,6 +622,21 @@ if(k==='coconut'){
  oval(10,7.6,3.6,1.6,'#69b7c1',-.2)
  box(8,7,3,1,'#e7ffff');box(12,8,1,.5,w)
 }
+if(['bucket','seaBucket','freshBucket'].includes(k)){
+  pen.beginPath();pen.arc(10,9,7,Math.PI,2*Math.PI)
+  pen.strokeStyle='#594131';pen.lineWidth=1.5;pen.stroke()
+  poly('#54301e',2,7,18,7,16,18,10,19,4,18)
+  for(let i=0;i<5;i++){
+    const x=3+i*2.8
+    poly(i%2?'#b8743d':'#d7954e',x,8,x+2.5,8,x+2.3-(i-2)*.42,17,x-(i-2)*.42,17)
+  }
+  for(const y of [10,15]){
+    box(3,y,14,1.6,'#654124');box(4,y,12,.6,'#f9c47b')
+  }
+  oval(10,7,8,3,'#693921');oval(10,7,7,2.4,'#f2bc73')
+  oval(10,7,6,1.85,k==='bucket'?'#4b3024':k==='seaBucket'?'#2782bd':'#60d7ed')
+  if(k!=='bucket'){box(6,6,4,.6,'#ecffff');box(11,7,3,.6,'#ccfaff')}
+}
 if(k==='roastedBerries'){
   segment(1,17,19,3,1.6,'#62391c')
   segment(1,16.6,19,2.6,.6,'#ffc274')
@@ -991,7 +1006,7 @@ if(k==='fire'){
   box(5,5+flicker,1,1,'#ff9c28');box(15,3-flicker,1,1.5,'#ffbc48')
 }
 if(k==='beacon'){box(2,15,16,3,b);poly('#fa5729',3,14,5,6,8,9,10,0,16,9,17,14,10,17);poly(y,6,14,11,6,14,14,10,17)}
-if(k==='still'||k==='well'){box(3,9,14,9,b);box(4,10,12,5,'#6fd9ef');box(2,7,16,3,'#ffdb83');poly(w,3,7,11,0,16,7)}
+if(k==='well'){box(3,9,14,9,b);box(4,10,12,5,'#6fd9ef');box(2,7,16,3,'#ffdb83');poly(w,3,7,11,0,16,7)}
 if(['hut','port','tower','shop','camp','farm','mine'].includes(k)){box(3,8,14,10,b);box(4,9,12,8,'#ffe09c');box(8,12,4,6,d);poly('#71362c',0,11,9,0,12,0,20,11);poly(k==='farm'?g:k==='port'?'#5185c2':'#e46034',1,9,10,0,19,9);box(5,7,10,1,y)}
 }
 const resourceArt=new Map()
@@ -1014,23 +1029,24 @@ function icon(k,size=30){
 pen=$('logo').getContext('2d');pen.scale(2,2);art('logo');pen=ctx
 const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
+bucket:['물통','바닷물을 담아 모닥불에서 끓이기',[0,2,0,0,0,0,1],'bench'],
 axe:['돌 도끼','야자수 벌목 가능',[2,0,2,0,0,0,1]],
 leafShoes:['잎 신발','제작 즉시 착용',[0,0,0,0,0,0,0,3],'bench'],
 weave:['끈','잎 2개를 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,2],'loom'],
 loom:['끈틀','잎 2개로 끈 1개 제작',[0,4,1],'bench'],
 bench:['기초 제작대','도구 제작과 시설 배치',[0,5],'axe'],
 rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 가능',[4,5,2],'bench'],
-fire:['모닥불','클릭해 생선 20초 · 열매 15초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
+fire:['모닥불','생선과 열매 굽기 · 바닷물 끓이기',[2,5,4],'bench'],hut:['오두막','주민 정원 +3',[6,18,10],'fire'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
 // Rope is the seventh resource so legacy inventory indices remain stable.
-const ropeCosts={bench:1,rod:2,pick:1,still:1,hut:3,beacon:2,camp:3,farm:2,mine:4,well:4,shop:4,port:10,tower:6}
+const ropeCosts={bench:1,rod:2,pick:1,hut:3,beacon:2,camp:3,farm:2,mine:4,well:4,shop:4,port:10,tower:6}
 for(const [item,amount] of Object.entries(ropeCosts)){
   const cost=recipes[item][2]
   while(cost.length<6)cost.push(0)
   cost.push(amount)
 }
-const buildTimes={bench:6,loom:6,fire:5,still:8,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
-const stages=['axe','bench','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 잎 채집',rope:'끈',rock:'작은 돌',boulder:'큰 바위',wreck:'나무 파편'}
+const buildTimes={bench:6,loom:6,fire:5,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
+const stages=['axe','bench','rod','fire','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 잎 채집',rope:'끈',rock:'작은 돌',boulder:'큰 바위',wreck:'나무 파편'}
 const COLS=128,ROWS=104
 const id=(x,y)=>y*COLS+x,X=n=>n%COLS,Y=n=>Math.floor(n/COLS)
 const near=n=>[n-1,n+1,n-COLS,n+COLS],dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))
@@ -1160,7 +1176,16 @@ if(!S.grid){
 }
 let gathering=null,waterPose=null
 let tab=0,place='',moving=null,path=[],target=null,hover=null,notice,last=0,started=S.t>0,travel=0
-const buildingTotals={};for(const m of S.maps)for(const a of Object.values(m))if(recipes[a.k])buildingTotals[a.k]=(buildingTotals[a.k]||0)+1;
+const buildingTotals={}
+for(const [j,m] of S.maps.entries())for(const [n,a] of Object.entries(m)){
+  if(a.k==='still'){
+    a.k=null
+    delete a.cool
+    S.r[0]+=5;S.r[1]+=6;S.r[2]+=3;S.r[6]=(S.r[6]??0)+1
+  }
+  if(S.fog?.[j]?.[n]==='still')S.fog[j][n]=null
+  if(recipes[a.k])buildingTotals[a.k]=(buildingTotals[a.k]||0)+1
+}
 const map=()=>S.maps[S.isle],count=k=>buildingTotals[k]||0,has=k=>!k||S.gear[k]||count(k)>0,can=c=>c.every((v,i)=>v<=S.r[i]),pay=c=>c.forEach((v,i)=>S.r[i]-=v)
 const localBench=()=>Object.values(map()).some(tile=>tile.k==='bench')
 const foods={
@@ -1184,6 +1209,7 @@ const materials={
 }
 const items={...foods,...materials}
 const gearNotes={
+ bucket:'바다를 눌러 물통에 바닷물을 담을 수 있다.',
  axe:'돌이 단단히 묶였나? 휘두를 때마다 신경 쓰인다.',
  rod:'방금 찌가 움직였는데… 또 파도였나 보다.',
  pick:'손잡이를 쥐기만 해도 어제 생긴 물집이 따끔거린다.',
@@ -1227,8 +1253,15 @@ S.treeReturns??=[]
 S.stoneReturns??=[]
 const regrowth=new Map()
 const cooking=new Map()
-const cookSeconds={raw:20,berries:15}
-const cookRecipes={raw:'grilled',berries:'roastedBerries'}
+const cookSeconds={raw:20,berries:15,bucket:20}
+const cookRecipes={raw:'grilled',berries:'roastedBerries',bucket:'freshBucket'}
+const bucketWater=['물통 · 물','한 모금 들이켜면 물통이 다시 비워진다.',[0,0,20],'freshBucket']
+function updateBucket(state){
+  S.bucketState=state
+  items.bucket=state==='fresh'?bucketWater:state==='sea'?['물통 · 바닷물','모닥불에서 끓여 마실 물을 만들 수 있다.',null,'seaBucket']:['물통',gearNotes.bucket,null,'bucket']
+}
+updateBucket(S.bucketState||'empty')
+const canCook=k=>k==='bucket'?S.bucketState==='sea':!!cookRecipes[k]
 function trackCooking(fire,m,n){
   fire.cookItem??='raw'
   if(fire.cookItem==='berries'&&!fire.cookDuration)fire.cookUntil-=5
@@ -1236,7 +1269,7 @@ function trackCooking(fire,m,n){
   const button=document.createElement('button')
   button.className='fishPickup'
   button.textContent='획득'
-  button.setAttribute('aria-label',foods[cookRecipes[fire.cookItem]][0]+' 획득')
+  button.setAttribute('aria-label',(fire.cookItem==='bucket'?bucketWater:foods[cookRecipes[fire.cookItem]])[0]+' 획득')
   button.hidden=true
   button.onclick=()=>{
     if(m!==map()||fire.cookUntil>S.t||place||opening!==null)return
@@ -1318,7 +1351,7 @@ $('resetGame').onclick=()=>{
   location.reload()
 }
 function save(){if(resetting||opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S));return true}catch{console.warn('저장 공간이 부족합니다')}}
-const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
+const quantity=k=>k==='bucket'&&S.bucketState==='boiling'?0:foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
 let selected=null,cookingTile=null
 $('bag').innerHTML=ico('bag',36)
 function openBag(k,fireTile=null){
@@ -1348,11 +1381,11 @@ function drawBag(){
  bagState=Object.keys(items).map(quantity).join(',')
  const keys=Object.keys(items).filter(k=>quantity(k)>0)
  const cookingMode=cookingTile!==null
- const usable=cookingMode?keys.filter(k=>cookRecipes[k]):keys
+ const usable=cookingMode?keys.filter(canCook):keys
  if(!usable.includes(selected))selected=usable[0]
  $('summary').textContent='식량 합계 '+S.r[3]+'개'
  updateBagMeters()
- $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" '+(cookingMode&&!cookRecipes[k]?'disabled ':'')+'class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
+ $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" '+(cookingMode&&!canCook(k)?'disabled ':'')+'class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
  if(cookingMode){
    const fire=map()[cookingTile]
    if(cooking.has(fire)){
@@ -1360,7 +1393,11 @@ function drawBag(){
      return
    }
    if(!selected){
-     $('detail').textContent='안 익힌 물고기나 섬 열매를 가져오세요.'
+     $('detail').textContent='안 익힌 물고기, 섬 열매 또는 바닷물을 담은 물통을 가져오세요.'
+     return
+   }
+   if(selected==='bucket'){
+     $('detail').innerHTML=ico('freshBucket',80)+'<h2>물통 · 물</h2><p>바닷물을 끓이면 수분 +20</p><button class="ready" onclick="startCooking()">끓이기 · '+cookSeconds.bucket+'초</button>'
      return
    }
    const [name,,effects,img]=foods[cookRecipes[selected]]
@@ -1378,7 +1415,7 @@ function drawBag(){
  }
  if(stats){
    html+='<div class="effects">'+stats.map((v,i)=>v?'<span class="'+(v>0?'good':'loss')+'">'+['체력','허기','수분'][i]+' '+(v>0?'+':'')+v+'</span>':'').join('')+'</div>'
-   const label=selected==='coconut'&&!S.r[2]?'돌 1개 필요':selected==='water'?'마시기':canConsume(selected)?'먹기':'섭취 불가'
+   const label=selected==='coconut'&&!S.r[2]?'돌 1개 필요':['water','bucket'].includes(selected)?'마시기':canConsume(selected)?'먹기':'섭취 불가'
    html+='<button class="ready" '+(canConsume(selected)?'':'disabled')+' onclick="consume(selected)">'+label+'</button>'
  }
  $('detail').innerHTML=html
@@ -1386,15 +1423,16 @@ function drawBag(){
 $('slots').onclick=e=>{const btn=e.target.closest('button');if(btn&&!btn.disabled){selected=btn.dataset.id;drawBag()}}
 function startCooking(){
   const n=cookingTile,fire=map()[n]
-  if(!modal.open||fire?.k!=='fire'||dist(S.p,n)!==1||cooking.has(fire)||!cookRecipes[selected]||!quantity(selected))return
+  if(!modal.open||fire?.k!=='fire'||dist(S.p,n)!==1||cooking.has(fire)||!canCook(selected)||!quantity(selected))return
   fire.cookItem=selected
   fire.cookDuration=cookSeconds[selected]
   fire.cookUntil=S.t+fire.cookDuration
-  gainFood(selected,-1)
+  if(selected==='bucket')updateBucket('boiling')
+  else gainFood(selected,-1)
   trackCooking(fire,map(),n)
   modal.close()
   collectSound('cook')
-  say(items[selected][0]+' · 굽기 시작')
+  say(selected==='bucket'?'바닷물을 끓이기 시작했어요.':items[selected][0]+' · 굽기 시작')
   render();save()
 }
 function toggleShoes(){
@@ -1408,13 +1446,16 @@ function toggleShoes(){
 function canConsume(k){
  if(k==='coconut'&&S.r[2]<1)return false
  const effect=items[k][2]
+ if(!effect)return false
  return quantity(k)>0&&effect.some((v,i)=>v>0&&S.v[i]<100)&&S.v[0]+effect[0]>0
 }
 function consume(k,auto=false){
  if(!canConsume(k))return
  if(k==='coconut')S.r[2]--
- if(k==='water')S.r[4]--;else gainFood(k,-1)
+ if(k==='water')S.r[4]--
+ else if(k!=='bucket')gainFood(k,-1)
  S.v=S.v.map((v,i)=>Math.max(0,Math.min(100,v+items[k][2][i])))
+ if(k==='bucket'){updateBucket('empty');if(modal.open)drawBag()}
  if(k==='raw'){
    S.thirst={elapsed:0,source:'raw'}
    started=true
@@ -1454,17 +1495,31 @@ function toggleThirst(){
 function saltPrompt(open){
   if(open&&!$('bleedInfo').hidden)toggleBleed()
   if(open&&!$('thirstInfo').hidden)toggleThirst()
-  if(open&&S.thirst&&!has('rod'))say('갈증이 가실 때까지 바닷물을 마실 수 없습니다')
+  if(open&&S.thirst&&!has('rod')&&!canFillBucket())say('갈증이 가실 때까지 바닷물을 마실 수 없습니다')
   $('saltInfo').hidden=!open
   updateEffects()
 }
+function canFillBucket(){
+  return has('bucket')&&S.bucketState==='empty'
+}
+function fillBucket(){
+  const shore=shoreTile()
+  if(!canFillBucket()||shore===undefined||path.length||gathering||place||opening!==null)return
+  faceTile(shore)
+  updateBucket('sea')
+  saltPrompt(false)
+  collectSound('water',true)
+  say('물통에 바닷물을 담았어요.')
+  render();save()
+}
 function updateEffects(){
-  const available=(!S.thirst||has('rod'))&&shoreTile()!==undefined&&!path.length&&!gathering&&!place&&opening===null&&!S.fallen
+  const available=(!S.thirst||has('rod')||canFillBucket())&&shoreTile()!==undefined&&!path.length&&!gathering&&!place&&opening===null&&!S.fallen
   if(!available)$('saltInfo').hidden=true
   $('drinkHere').hidden=!!S.thirst
   $('saltCost').hidden=!!S.thirst
   $('fishHere').hidden=!has('rod')
-  $('waterQuestion').textContent=S.thirst?'갈증이 가실 때까지 마실 수 없습니다.':'바닷물을 마실까요?'
+  $('fillHere').hidden=!canFillBucket()
+  $('waterQuestion').textContent=S.thirst?'갈증이 가실 때까지 마실 수 없습니다.':canFillBucket()?'바닷물을 담거나 마실 수 있어요.':'바닷물을 마실까요?'
   $('effects').hidden=!S.thirst&&!S.bleed
   $('thirst').hidden=!S.thirst
   $('bleed').hidden=!S.bleed
@@ -1564,7 +1619,7 @@ function recordStep(){
 }
 function recipeCard(k,inWorkshop=false){
  const building=!!buildTimes[k]
- const [name,desc,c,pre]=recipes[k],done=k==='bench'?localBench():has(k),repeat=building&&jobs.concat('hut','still','fire').includes(k)
+ const [name,desc,c,pre]=recipes[k],done=k==='bench'?localBench():has(k),repeat=building&&jobs.concat('hut','fire').includes(k)
  if((!building&&done)||(!has(pre)&&!done))return ''
  const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
  return '<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(building?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" '+(inWorkshop&&!can(c)?'disabled ':'')+'onclick="make(&quot;'+k+'&quot;)">'+(building?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
@@ -1580,7 +1635,7 @@ renderVitals()
 $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'')
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):stages.length
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
-let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','기초 제작대를 눌러 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
+let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','기초 제작대를 눌러 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
 if(next==='fire')info='작은 돌을 모은 뒤 기초 제작대를 눌러 모닥불을 배치하세요.'
 if(next&&next!=='bench'&&has('bench')&&!localBench())info='이 섬의 건설 탭에서 기초 제작대를 먼저 지으세요.'
 if(next&&recipes[next][2][6]>S.r[6]&&has('bench'))info+=' 끈이 부족하면 끈틀에서 잎 2개로 끈 1개를 만드세요.'
@@ -1588,7 +1643,7 @@ let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filte
 const unlocked=unlockedTabs()
 if(!unlocked[tab])tab=0
 const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
-$('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
+$('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<4?1:i<6?2:i<11?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
 if(tab<2)html=recipeCard(tab?'bench':'axe')
@@ -2044,9 +2099,10 @@ if(!fishing&&!place&&k==='fire'){
     delete a.cookUntil
     delete a.cookItem
     delete a.cookDuration
-    gainFood(result,1)
+    if(result==='freshBucket')updateBucket('fresh')
+    else gainFood(result,1)
     collectSound('cook',true)
-    showGain(n,foods[result][0]+' +1')
+    showGain(n,result==='freshBucket'?'물통에 물을 담았어요.':foods[result][0]+' +1')
     render();save();return
   }
   openBag(null,n)
@@ -2076,7 +2132,7 @@ if(fishing||duration[k]){
 if(n!==S.p)return say('목표가 바뀌었습니다')
 
 
-else if(k==='still'||k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+Math.ceil(a.cool-S.t)+'초');waterPose={action:'water',time:0,total:.92};collectSound('water',true);S.r[4]+=4;a.cool=S.t+10;showGain(n,'물 +4')}
+else if(k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+Math.ceil(a.cool-S.t)+'초');waterPose={action:'water',time:0,total:.92};collectSound('water',true);S.r[4]+=4;a.cool=S.t+10;showGain(n,'물 +4')}
 else if(k){if(k==='beacon'||k==='hut'||jobs.includes(k))change(k==='port'?3:2);say(recipes[k][0]+' · Shift 클릭으로 이전')}
 render()}
 function weaveRope(job){
@@ -2608,7 +2664,7 @@ for(const [fire,{m,n,button}] of cooking){
  }
  segment(1,8,19,8,1.6,'#603920')
  segment(1,7.65,19,7.65,.6,'#ffd08a')
- ctx.drawImage(resourceCanvas(foods[fire.cookItem][3]),4,2,12,12)
+ ctx.drawImage(resourceCanvas(fire.cookItem==='bucket'?'seaBucket':foods[fire.cookItem][3]),4,2,12,12)
  ctx.globalAlpha=progress
  ctx.drawImage(resourceCanvas(cookRecipes[fire.cookItem]),4,2,12,12)
  ctx.restore()
@@ -2631,7 +2687,7 @@ if(place&&hover in memory()&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
 fogMask(view,()=>{for(const n of edgePalms)drawResource(n,'tree')})
 workBar();drawGains()
 }
-function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 생선 20초 · 열매 15초':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
+function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 생선·열매·바닷물 조리':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
 sea.oncontextmenu=e=>e.preventDefault()
 sea.onpointerdown=e=>{
   if(e.button!==0&&e.button!==2)return
