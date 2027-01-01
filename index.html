@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798782582041"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798783162522"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -305,6 +305,17 @@ function workPose(job,dx,dy){
     pose.caught=job.caught
 
     Object.assign(pose,{bend:1+contact,lean:dx*(.12-.35*reel),x:side*9,y:23-2*contact-6*reel,reel,angle:-.48-.14*contact-.78*reel+dy*.42})
+  }else if(k==='weave'){
+    const turn=phase*Math.PI*2
+    pose.planted=true
+    pose.scale=1
+    pose.dip=0
+    pose.bend=1+.6*Math.sin(turn)
+    pose.lean=dx*.18
+    pose.x=side*(dx?11:6)
+    pose.y=dy<0?15:dy>0?26:21
+    pose.angle=turn
+    return pose
   }else if(k==='wreck'){
     const pull=Math.sin(Math.PI*Math.min(1,phase*1.4))**2
     Object.assign(pose,{bend:5-4*pull,lean:dx*(.51-.78*pull),x:side*(dx?15-9*pull:5),y:27+dy*6-pull*8,pull})
@@ -402,6 +413,23 @@ function escapingFish(x,y,progress,dx,dy){
 function workHands(p,shirt){
   const {k,side,dx,dy,bend,lean,x,y,angle,phase}=p
   const gx=20+x,gy=y
+  if(k==='weave'){
+    const hx=gx+side*4*Math.cos(angle),hy=gy+4*Math.sin(angle)
+    for(const dir of [-1,1]){
+      const sx=20+dir*(dx?2:7)+8*Math.sin(lean),sy=20+bend
+      const handX=dir===side?hx:gx-side*5
+      const handY=dir===side?hy:gy+2
+      const elbowX=(sx+handX)/2+dir*2,elbowY=(sy+handY)/2+3
+      segment(sx,sy,elbowX,elbowY,5,shirt)
+      segment(elbowX,elbowY,handX,handY,3.7,'#dc8753')
+      box(handX-2,handY-2,4,4,'#ffbc7b')
+    }
+    segment(gx-5*side,gy+2,gx,gy,1.5,'#e8bf70')
+    segment(gx,gy,hx,hy,1.8,'#754022')
+    box(gx-1.5,gy-1.5,3,3,'#64737b')
+    box(hx-1.5,hy-1.5,3,3,'#ffd091')
+    return
+  }
   if(k==='tree'){
     const grips=[]
     for(const dir of [-1,1]){
@@ -873,6 +901,28 @@ if(k==='pick'){poly(b,2,17,14,3,16,5,5,19);poly('#78909e',2,3,10,2,17,7,19,16,14
   poly('#c1c7be',12,3,18,7,16,10)
   for(let j=0;j<3;j++)segment(8+j,5+j,12+j,2+j,1,'#f5c875')
 }
+if(k==='loom'){
+  for(const x of [3,14]){
+    box(x,6,3,12,'#573220');box(x+.5,6,1.6,11,'#b8753e')
+    box(x-1,16,5,2.5,'#704129');box(x-1,16,5,.7,'#e6ad6b')
+  }
+  box(1,5,18,3,'#67361e');box(1,5,18,1.6,'#d99850')
+  box(2,5,15,.6,'#ffe39d')
+  for(const x of [4,15])box(x,6,1,1,'#e8dcca')
+  segment(5,11,15,11,2,'#59301e')
+  for(let i=0;i<5;i++){
+    const x=6+i*1.2
+    box(x,8.5,1.2,5,'#99562c')
+    box(x,9,1,3.8,i%2?'#d79849':'#f3c66a')
+    box(x,9,1,.8,'#ffedaf')
+  }
+  segment(8,9,6,3,1.2,'#68a642');segment(9,9,11,2,1.2,'#b2d858')
+  const angle=swing*2*Math.PI
+  const hx=15.5+3*Math.cos(angle),hy=11+3*Math.sin(angle)
+  segment(15.5,11,hx,hy,1.8,'#524139')
+  oval(15.5,11,1.6,1.6,'#46505a');box(15,10.4,1,1,'#dcdfd6')
+  oval(hx,hy,1.5,1.5,'#67351d');box(hx-.7,hy-.9,1.4,1.3,'#ffbf68')
+}
 if(k==='bench'){
   for(const x of [3,14]){
     box(x,9,3,10,'#49291e');box(x,10,2,8,'#a56734')
@@ -940,8 +990,9 @@ const cache={},ico=(k,s=30)=>cache[k+'-'+s]??=icon(k,s)
 const recipes={
 axe:['돌 도끼','야자수 벌목 가능',[2,0,2,0,0,0,1]],
 leafShoes:['잎 신발','제작 즉시 착용',[0,0,0,0,0,0,0,3],'bench'],
-weave:['끈','잎 2개를 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,2],'bench'],
-bench:['기초 제작대','끈, 낚싯대, 곡괭이, 잎 신발, 모닥불 해금',[0,5],'axe'],
+weave:['끈','잎 2개를 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,2],'loom'],
+loom:['끈틀','잎 2개로 끈 1개 제작',[0,4,1],'axe'],
+bench:['기초 제작대','낚싯대, 곡괭이, 잎 신발, 모닥불 해금',[0,5],'axe'],
 rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 가능',[4,5,2],'bench'],
 fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
@@ -952,7 +1003,7 @@ for(const [item,amount] of Object.entries(ropeCosts)){
   while(cost.length<6)cost.push(0)
   cost.push(amount)
 }
-const buildTimes={bench:6,fire:5,still:8,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
+const buildTimes={bench:6,loom:6,fire:5,still:8,hut:12,beacon:10,camp:12,farm:10,mine:14,well:12,shop:16,port:20,tower:24}
 const stages=['axe','bench','rod','fire','still','hut','beacon','camp','farm','mine','well','shop','port','tower'],jobs=['shop','camp','mine','farm','well','port'],roles=['수집가','벌목꾼','광부','농부','물지기','상인'],labels={tree:'야자수',bush:'열매 덤불',bare:'덤불 · 잎 채집',rope:'끈',rock:'작은 돌',boulder:'큰 바위',wreck:'나무 파편'}
 const COLS=128,ROWS=104
 const id=(x,y)=>y*COLS+x,X=n=>n%COLS,Y=n=>Math.floor(n/COLS)
@@ -1410,6 +1461,7 @@ $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):stages.length
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
 let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','기초 제작대를 눌러 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
+if(next&&recipes[next][2][6]>S.r[6]&&has('axe'))info+=' 끈이 부족하면 끈틀에서 잎 2개로 끈 1개를 만드세요.'
 let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filter(a=>a!==null):[S.maps.length<5?S.maps.length/5:S.phase/60]
 const unlocked=unlockedTabs()
 if(!unlocked[tab])tab=0
@@ -1434,9 +1486,11 @@ html+=card('port','상선단 Lv.'+S.fleet,'분당 50 주화씩 증가<br>'+cost(
 jobs.forEach((k,j)=>html+=card(k,roles[j]+' Lv.'+S.lv[j],cost(upgrade(j)),'연구','trade('+j+')',can(upgrade(j))))}}
 $('list').innerHTML=html
 $('history').innerHTML='<b>항해 일지</b>';for(let msg of S.log){let p=document.createElement('p');p.textContent=msg;$('history').append(p)}
-$('tools').innerHTML=['build','cook'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
+$('tools').innerHTML=['build','cook','weave'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
 }
 function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
+const weaveSeconds=2
+let loomTile=null
 function updateBatch(){
   const amount=$('amount')
   const leaves=recipes.weave[2][7]
@@ -1444,32 +1498,33 @@ function updateBatch(){
   const valid=amount.validity.valid
   $('batchConfirm').disabled=!valid
   $('batchCost').textContent='보유 잎 '+S.r[7]+'개 · 최대 '+amount.max+'개 제작'+
-    (valid?' · 잎 '+amount.valueAsNumber*leaves+'개 사용':'')
+    (valid?' · 잎 '+amount.valueAsNumber*leaves+'개 사용 · '+amount.valueAsNumber*weaveSeconds+'초':'')
 }
 function craftBatch(){
   if(!$('batch').open)return
   updateBatch()
   if(!$('amount').validity.valid)return
   const quantity=$('amount').valueAsNumber
-  pay(recipes.weave[2].map(cost=>cost*quantity))
-  S.r[6]+=quantity
+  if(map()[loomTile]?.k!=='loom'||dist(S.p,loomTile)!==1||gathering||path.length)return
   $('batch').close()
-  say('끈 +'+quantity)
+  gathering={action:'weave',n:loomTile,time:0,total:quantity*weaveSeconds,completed:0,nextSound:workInterval.weave}
+  started=true
+  collectSound('weave')
   render()
-  save()
 }
 function make(k){
 const [name,,c,pre]=recipes[k]
 if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
 if(gearNotes[k]&&has(k))return
 if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
-if(!can(c))return say('재료가 부족합니다')
 if(k==='weave'){
+  if(map()[loomTile]?.k!=='loom'||dist(S.p,loomTile)!==1)return say('끈틀을 눌러 제작하세요')
   $('amount').value=1
   updateBatch()
   $('batch').showModal()
   return
 }
+if(!can(c))return say('재료가 부족합니다')
 cancel();started=true
 if(!buildTimes[k]){pay(c);S.gear[k]=true;save();say(name+' 제작 완료',true);if(k==='pick'||k==='axe')tab=1}
 else{if($('workshop').open)$('workshop').close();place=k;say('시설을 지을 빈 땅을 선택하세요')}render()}
@@ -1661,7 +1716,7 @@ function stepSound(surface){
     scatter(toe,.068,5,1150,3400,.085)
   }
 }
-const workInterval={build:.75,cook:.84,rope:.68,wreck:.91,tree:1.12,boulder:1.2,rock:.82,bare:.72,bush:.72,fish:1.27}
+const workInterval={weave:1,build:.75,cook:.84,rope:.68,wreck:.91,tree:1.12,boulder:1.2,rock:.82,bare:.72,bush:.72,fish:1.27}
 let workBus
 function stopWork(){
   if(!workBus)return
@@ -1678,6 +1733,7 @@ function collectSound(k,done=false){
   }
   const bus=done?master:workBus
   const {layer,scatter,thud,leaves}=soundKit(bus)
+  if(k==='weave')k='rope'
   if(k==='bare')k='bush'
   if(k==='boulder'){
     thud(0,225,1.45)
@@ -1775,7 +1831,7 @@ let seaTarget=null
 function route(n,start=S.p,water=false){
   const seen=memory(),m=map()
   if(!(n in seen)||!(start in seen))return null
-  const chop=!!duration[seen[n]]||seen[n]==='fire'||seen[n]==='bench'||!!place
+  const chop=!!duration[seen[n]]||['fire','bench','loom'].includes(seen[n])||!!place
   const queue=[start],prev={[start]:null}
   let best=null,score=Infinity
   for(const tile of queue){
@@ -1832,6 +1888,13 @@ if(seaTarget!==null){
   if(edge!==undefined){faceTile(edge);saltPrompt(true)}
   return
 }
+if(!place&&!fishing&&k==='loom'){
+  if(dist(n,S.p)!==1)return say('끈틀 옆으로 이동하세요')
+  faceTile(n)
+  loomTile=n
+  make('weave')
+  return
+}
 if(!place&&!fishing&&k==='bench'){
   if(dist(n,S.p)!==1)return say('제작대 옆으로 이동하세요')
   faceTile(n)
@@ -1870,6 +1933,25 @@ if(n!==S.p)return say('목표가 바뀌었습니다')
 else if(k==='still'||k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+Math.ceil(a.cool-S.t)+'초');waterPose={action:'water',time:0,total:.92};collectSound('water',true);S.r[4]+=4;a.cool=S.t+10;showGain(n,'물 +4')}
 else if(k){if(k==='beacon'||k==='hut'||jobs.includes(k))change(k==='port'?3:2);say(recipes[k][0]+' · Shift 클릭으로 이전')}
 render()}
+function weaveRope(job){
+  const cost=recipes.weave[2]
+  const count=Math.floor(Math.min(job.time,job.total)/weaveSeconds)-job.completed
+  if(!count)return
+  if(map()[job.n]?.k!=='loom'||dist(job.n,S.p)!==1||!can(cost))return cancel()
+  const made=Math.min(count,Math.floor(S.r[7]/cost[7]))
+  pay(cost.map(v=>v*made))
+  S.r[6]+=made
+  job.completed+=made
+  showGain(job.n,'끈 +'+made)
+  if(job.time>=job.total||made<count){
+    gathering=null
+    stopWork()
+    collectSound('weave',true)
+    say('끈 +'+job.completed)
+  }
+  render()
+  save()
+}
 function finishGather(){
   const {action:k,n,building,from,caught}=gathering,a=map()[n]
   workBus=null // Let completed actions ring out naturally.
@@ -2000,6 +2082,9 @@ if(waterPose&&(path.length||gathering||(waterPose.time+=dt)>=waterPose.total))wa
 for(let j=gains.length-1;j>=0;j--)if((gains[j].age+=dt)>=1.6)gains.splice(j,1)
 if(gathering){
   gathering.time+=dt
+  if(gathering.action==='weave')weaveRope(gathering)
+}
+if(gathering){
   if(gathering.action==='fish'&&gathering.caught===undefined&&gathering.total-gathering.time<=.72){
     gathering.caught=Math.random()>=.5
   }
@@ -2184,7 +2269,7 @@ function workBar(){
   if(!gathering)return
   const {n,action,time,total}=gathering,x=sx(S.p)+size/2
   const y=toolSwing(action)&&S.facing[1]<0?sy(S.p)+size+34:sy(S.p)-size*(action==='build'?.78:.5)
-  const caption={build:'건설',cook:'물고기 굽기',rope:'끈 줍기',tree:'벌목',boulder:'큰 바위 채굴',bush:'열매 채집',bare:'잎 채집',rock:'돌 줍기',wreck:'나무 파편 수집',fish:'낚시'}[action]
+  const caption={weave:'끈 제작',build:'건설',cook:'물고기 굽기',rope:'끈 줍기',tree:'벌목',boulder:'큰 바위 채굴',bush:'열매 채집',bare:'잎 채집',rock:'돌 줍기',wreck:'나무 파편 수집',fish:'낚시'}[action]
   ctx.save()
   ctx.strokeStyle='#ffd078';ctx.lineWidth=2;ctx.strokeRect(sx(n)+2,sy(n)+2,size-4,size-4)
   box(x-62,y-27,124,33,'#102532f5')
@@ -2321,6 +2406,7 @@ function drawResource(n,k){
     ctx.translate(-x-s*.5,-y-s*.88)
   }
   if(k==='fire'&&!reducedMotion.matches)sway=Math.sin(t*7)*.8+Math.sin(t*13)*.4
+  if(k==='loom'&&gathering?.n===n&&gathering.action==='weave')sway=gathering.time/workInterval.weave
   const span=s*(k==='tree'?1.26:k==='rope'?.66:labels[k]?.92:1.08)
   if(['wreck','rope','rock','boulder'].includes(k)){
     ctx.drawImage(resourceCanvas(k),x+(s-span)/2,y+s*.94-span,span,span)
