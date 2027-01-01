@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798782252939"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798782582041"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -300,7 +300,9 @@ function workPose(job,dx,dy){
     const hit=axeSwing(phase)
     Object.assign(pose,{contact:hit,bend:3*hit,lean:dx*(hit*.76-.26),x:side*(4+10*hit),y:12+hit*12,angle:-1.94+hit*2.09})
   }else if(k==='fish'){
-    const reel=Math.max(0,1-(total-time)/.72)
+    const reel=job.missed?1-time/total:Math.max(0,1-(total-time)/.72)
+    if(job.missed)pose.escape=time/total
+    pose.caught=job.caught
 
     Object.assign(pose,{bend:1+contact,lean:dx*(.12-.35*reel),x:side*9,y:23-2*contact-6*reel,reel,angle:-.48-.14*contact-.78*reel+dy*.42})
   }else if(k==='wreck'){
@@ -364,6 +366,38 @@ function fishingFloat(x,y){
   box(x-1.4,y-1.4,2.8,3,'#792c21')
   box(x-1,y-1.2,2,1.5,'#ff6433')
   box(x-1,y+.3,2,1,'#fff8d4')
+}
+function escapingFish(x,y,progress,dx,dy){
+  const flight=Math.min(1,progress/.72)
+  const distance=flight*12
+  const landingX=x+(dx?distance:distance*.65)
+  const landingY=y+dy*distance*.55
+  const jump=4*flight*(1-flight)
+  if(flight<1){
+    pen.save()
+    pen.translate(landingX,landingY-13*jump)
+    pen.rotate(-.9+flight*1.9+.15*Math.sin(flight*18))
+    pen.scale(.48,.48)
+    pen.translate(-10,-10)
+    art('fish')
+    pen.restore()
+  }
+  const splash=progress<.3?progress/.3:Math.max(0,(progress-.72)/.28)
+  if(splash>0){
+    const cx=progress<.3?x:landingX,cy=progress<.3?y:landingY
+    pen.save()
+    pen.globalAlpha=1-splash
+    pen.strokeStyle='#e7ffff'
+    pen.lineWidth=.8
+    pen.beginPath()
+    pen.ellipse(cx,cy,2+7*splash,1+2*splash,0,0,Math.PI*2)
+    pen.stroke()
+    for(const dir of [-1,1]){
+      box(cx+dir*6*splash,cy-6*Math.sin(Math.PI*splash),1.3,1.6,'#d4faff')
+      box(cx+dir*4*splash,cy-3*Math.sin(Math.PI*splash),1,1,'#fff')
+    }
+    pen.restore()
+  }
 }
 function workHands(p,shirt){
   const {k,side,dx,dy,bend,lean,x,y,angle,phase}=p
@@ -450,7 +484,8 @@ function workHands(p,shirt){
     fishingRod(angle,22)
     segment(tx,ty,fx,end,.55,'#f1f9f7')
     fishingFloat(fx,end)
-    if(p.reel>.32){pen.translate(fx-4,end);pen.scale(.47,.47);art('fish')}
+    if(p.escape!==undefined)escapingFish(dx?25:fx,fy,p.escape,dx,dy)
+    else if(p.caught&&p.reel>.32){pen.translate(fx-4,end);pen.scale(.47,.47);art('fish')}
   }else if(k==='water'){
     box(-4,0,8,7,'#734124');box(-3,1,6,5,'#cb8744');box(-3,0,6,2,'#6be3ff')
     box(-4,4,8,1,'#506170')
@@ -1836,7 +1871,7 @@ else if(k==='still'||k==='well'){if(S.t<(a.cool||0))return say('정수 중 · '+
 else if(k){if(k==='beacon'||k==='hut'||jobs.includes(k))change(k==='port'?3:2);say(recipes[k][0]+' · Shift 클릭으로 이전')}
 render()}
 function finishGather(){
-  const {action:k,n,building,from}=gathering,a=map()[n]
+  const {action:k,n,building,from,caught}=gathering,a=map()[n]
   workBus=null // Let completed actions ring out naturally.
   gathering=null
   if(k==='cook'){
@@ -1875,7 +1910,10 @@ function finishGather(){
   }
   if(k==='fish'){
     S.fishAt=S.t+7
-    if(Math.random()<.5) say('이번에는 물고기를 놓쳤어요.')
+    if(!(caught??(Math.random()>=.5))){
+      if(!reducedMotion.matches)waterPose={action:'fish',missed:true,time:0,total:1.1}
+      say('이번에는 물고기를 놓쳤어요.')
+    }
     else{
       collectSound(k,true)
       gainFood('raw',1)
@@ -1962,6 +2000,9 @@ if(waterPose&&(path.length||gathering||(waterPose.time+=dt)>=waterPose.total))wa
 for(let j=gains.length-1;j>=0;j--)if((gains[j].age+=dt)>=1.6)gains.splice(j,1)
 if(gathering){
   gathering.time+=dt
+  if(gathering.action==='fish'&&gathering.caught===undefined&&gathering.total-gathering.time<=.72){
+    gathering.caught=Math.random()>=.5
+  }
   if(gathering.time>=gathering.total)finishGather()
   else if(gathering.time>=gathering.nextSound&&gathering.total-gathering.time>.33){
     collectSound(gathering.action)
