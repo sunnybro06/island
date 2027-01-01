@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798781433684"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798781932235"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -701,7 +701,7 @@ function shortsLeg(x,y,footX,footY,dir,kneeLift=0){
   segment(kneeX,kneeY,footX,footY-1,3,skin)
   box(footX-2.5+dx,footY-1,5.5,2.5,skin)
   box(footX-2.5+dx,footY+1,5.5,1,shade)
-  if(S.gear.leafShoes)leafShoe(footX+dx,footY)
+  if(shoesEquipped())leafShoe(footX+dx,footY)
   segment(x,y,kneeX,kneeY,6,'#304555')
   segment(x-1,y,kneeX-1,kneeY,2.6,'#557483')
   box(kneeX+dir-1,kneeY,2,1.6,'#304555')
@@ -1005,7 +1005,6 @@ try{
 }catch{}
 S.facing??=[0,1]
 S.zoom??=1
-S.steps=Math.min(S.steps??0,walkLimit()-1)
 S.runSteps=Math.min(S.runSteps??0,1)
 S.clock??=S.t
 S.drankSea??=!!S.thirst
@@ -1070,6 +1069,7 @@ if(S.gear.outfit){
   delete S.gear.outfit
   S.log=S.log.map(line=>line.replaceAll('생존복','잎 신발'))
 }
+S.steps=Math.min(S.steps??0,walkLimit()-1)
 if(!S.resourceVersion){
   S.maps.forEach((m,j)=>{
     addRopes(m,j,j===S.isle?S.p:null)
@@ -1191,6 +1191,10 @@ function drawBag(){
  if(!selected){$('detail').textContent='배낭이 비어 있습니다.';return}
  const [name,desc,stats,img]=items[selected]
  let html=ico(img,80)+'<div class="row between"><h2>'+name+'</h2><small>× '+quantity(selected)+'</small></div><p>'+desc+'</p>'
+ if(selected==='leafShoes'){
+   const worn=shoesEquipped()
+   html+='<p>'+(worn?'장착 중':'미장착')+'</p><button class="ready" onclick="toggleShoes()">'+(worn?'장착 해제':'장착')+'</button>'
+ }
  if(stats){
    html+='<div class="effects">'+stats.map((v,i)=>v?'<span class="'+(v>0?'good':'loss')+'">'+['체력','허기','수분'][i]+' '+(v>0?'+':'')+v+'</span>':'').join('')+'</div>'
    const label=selected==='coconut'&&!S.r[2]?'돌 1개 필요':selected==='water'?'마시기':canConsume(selected)?'먹기':'섭취 불가'
@@ -1199,6 +1203,14 @@ function drawBag(){
  $('detail').innerHTML=html
 }
 $('slots').onclick=e=>{const btn=e.target.closest('button');if(btn){selected=btn.dataset.id;drawBag()}}
+function toggleShoes(){
+ if(!S.gear.leafShoes)return
+ S.shoesOff=shoesEquipped()
+ S.steps=Math.min(S.steps,walkLimit()-1)
+ drawBag()
+ renderVitals()
+ save()
+}
 function canConsume(k){
  if(k==='coconut'&&S.r[2]<1)return false
  const effect=items[k][2]
@@ -1314,7 +1326,7 @@ function renderVitals(){
     else{
       updateBagMeters()
       const button=$('detail').querySelector('button')
-      if(button&&button.disabled===canConsume(selected))drawBag()
+      if(button&&items[selected][2]&&button.disabled===canConsume(selected))drawBag()
     }
   }
   updateEffects()
@@ -1326,8 +1338,11 @@ function renderVitals(){
   const steps=running?S.runSteps:S.steps
   $('bars').innerHTML+='<small style="display:block;text-align:center;white-space:nowrap;font-size:11px">이동 '+steps+' / '+stepLimit()+' <span style="color:#ffca70">허기 −1</span> <span style="color:#74d9ff">수분 −2</span></small>'
 }
+function shoesEquipped(){
+  return !!S.gear?.leafShoes&&!S.shoesOff
+}
 function walkLimit(){
-  return 4+(S.gear?.leafShoes?1:0)
+  return shoesEquipped()?5:4
 }
 function stepLimit(){
   return running?2:walkLimit()
@@ -2443,7 +2458,7 @@ function fallPose(){
    const footX=4*d*(1-knees)-5*knees-14*tip,footY=-2+d*knees
    segment(hx+2*d,hy,kneeX,kneeY,5,'#446071')
    segment(kneeX,kneeY,footX,footY,5,'#ec9e64')
-   if(S.gear.leafShoes)leafShoe(footX,footY);else box(footX-3,footY-2,7,4,'#df915b')
+   if(shoesEquipped())leafShoe(footX,footY);else box(footX-3,footY-2,7,4,'#df915b')
  }
  ctx.save();ctx.translate(hx,hy);ctx.rotate(angle)
  ctx.beginPath();ctx.rect(-20,-32,40,33);ctx.clip()
@@ -2471,7 +2486,7 @@ function wakePose(){
    const kx=hx-6+9*rise+(d*4-3)*stand,ky=-3-4*rise-stand
    const fx=(-19+4*rise)*(1-stand)+4*d*stand,fy=-2+d*(1-stand)
    segment(hx+d*2,hy,kx,ky,5,'#446071');segment(kx,ky,fx,fy,5,'#ec9e64')
-   if(S.gear.leafShoes)leafShoe(fx,fy);else box(fx-3,fy-2,7,4,'#df915b')
+   if(shoesEquipped())leafShoe(fx,fy);else box(fx-3,fy-2,7,4,'#df915b')
  }
  // Pivot the upper body at the hips, then push up from both hands.
  ctx.save();ctx.translate(hx,hy+.45*Math.sin(t*5)*(1-rise));ctx.rotate(angle)
