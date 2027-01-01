@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798800334875"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798810743631"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -204,7 +204,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 <button id="thirst" aria-label="갈증 효과" aria-expanded="false" onclick="toggleThirst()"></button>
 <button id="bleed" aria-label="출혈 효과" aria-expanded="false" onclick="toggleBleed()" hidden></button>
 <div class="panel" id="bleedInfo" hidden><b style="color:#ff9785">출혈</b> · <span id="bleedRemaining"></span><br>날카로운 나무 파편에 손을 베었습니다.<br><small>10초 동안 매초 체력 −1<br>출혈 중에는 체력이 자연 회복되지 않습니다.</small></div>
-<div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 다시 마실 수 있습니다.</small></div></div>
+<div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br><span id="thirstCause"></span><br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 마실 수 있습니다.</small></div></div>
 <div id="seaHint" class="panel" hidden><div role="status">바다를 누르면 바닷물을 마실 수 있어요.<small>수분 +20 · 체력 −20 · 갈증 30초</small></div><button id="seaHintConfirm">확인</button></div>
 <div id="saltInfo" class="panel" hidden>
 <b id="waterQuestion">바닷물을 마실까요?</b><br>
@@ -271,9 +271,7 @@ function workPose(job,dx,dy){
   const side=dx||1
   const rising=phase<.55
   const pose={k,phase,contact,lift,side,rising,dx,dy,bend:0,lean:0,x:0,y:0}
-  if(k==='cook'){
-    Object.assign(pose,{bend:4+contact,lean:dx*.34,x:side*8,y:25+dy*4+contact*2,angle:dy*.9+.16*lift})
-  }else if(k==='build'){
+  if(k==='build'){
     const hit=axeSwing(phase),reach=Math.floor(time/workInterval.build)%2
     Object.assign(pose,{contact:hit,bend:4*hit,lean:dx*(.75*hit-.21),
       x:side*(6+hit*(9+reach)),y:10+hit*(17-reach*2),angle:-1.84+hit*2.22})
@@ -328,7 +326,7 @@ function workPose(job,dx,dy){
     // In front/back views project the reach into depth instead of stretching arms sideways.
     const front=dy>0, strike=toolSwing(k), two=k==='wreck'
     const down=two?1-pose.pull:1-lift
-    const reach=strike?pose.contact:k==='fish'?1-pose.reel:k==='cook'?.45+.16*contact:down
+    const reach=strike?pose.contact:k==='fish'?1-pose.reel:down
     pose.dip=reach
     pose.bend=1+reach*(strike?2:k==='fish'?1:4)
     pose.lean=(two?0:.055)*Math.sin(phase*2*Math.PI)
@@ -346,9 +344,9 @@ function workPose(job,dx,dy){
         pose.y=front?14+15*reach:21-9*reach
         pose.angle=front?-1.25+2.78*reach:.35-2.05*reach
       }
-    }else if(k==='fish'||k==='cook'){
+    }else if(k==='fish'){
       pose.x=front?3:10
-      pose.y=shoulder+(front?6:-4)+(k==='fish'?-pose.reel*5:contact)
+      pose.y=shoulder+(front?6:-4)-pose.reel*5
       pose.angle=dy*(1.12+.12*lift)-(pose.reel||0)*.9
     }else{
       pose.x=two?0:front?4+reach:9+reach
@@ -465,7 +463,7 @@ function workHands(p,shirt){
   for(const dir of [-1,1]){
     if(dy){
       const sx=20+dir*7+8*Math.sin(lean),sy=28+bend-8*p.scale+dir*7*Math.sin(lean)
-      const working=dir===1||k==='wreck'||(dy>0&&['tree','boulder','cook','fish','water'].includes(k))
+      const working=dir===1||k==='wreck'||(dy>0&&['tree','boulder','fish','water'].includes(k))
       const hx=working?gx+(k==='wreck'?dir*4:dir<0?-3:0):sx-1
       const hy=working?gy+(dir<0?1:0):sy+7-p.dip*2
       const vx=hx-sx,vy=hy-sy,len=Math.hypot(vx,vy)||1
@@ -492,10 +490,6 @@ function workHands(p,shirt){
     pen.rotate(angle)
     box(-3,-1.5,18,3,'#683c21');box(-3,-1,18,1,'#ffbc69')
     box(11,-5,6,10,'#394550');box(12,-5,4,8,'#98a8ad');box(12,-4,4,2,'#e0ebe7')
-  }else if(k==='cook'){
-    pen.rotate(angle)
-    box(-2,-1,23,2,'#854a26');box(0,-1,21,.7,'#edbe72')
-    pen.translate(10,-5);pen.scale(.52,.52);art(p.phase<.5?'fish':'grilled')
   }else if(k==='boulder'){
     pen.rotate(angle+.09)
     box(-4,-1.5,24,3,'#5e361e');box(-3,-1,23,1,'#e7ae65')
@@ -1106,7 +1100,7 @@ S.facing??=[0,1]
 S.zoom??=1
 S.runSteps=Math.min(S.runSteps??0,1)
 S.clock??=S.t
-S.drankSea??=!!S.thirst
+S.drankSea??=!!S.thirst&&S.thirst.source!=='raw'
 function updateClock(){
   const minutes=480+Math.floor(S.clock)*10,h=Math.floor(minutes/60)%24
   $('day').textContent=(1+Math.floor(minutes/1440))+'일차'
@@ -1141,7 +1135,7 @@ const foods={
  ration:['비상식량','비상시에만 먹으라는데… 지금이 딱 그때네.',[0,25,0],'ration'],
  coconut:['코코넛','귀에 대고 흔들면 안에서 찰랑찰랑 소리가 난다. 먹을 때 돌 1개를 소모한다.',[0,10,20],'coconut'],
  berries:['섬 열매','새콤달콤하다. 한 알만 더 먹고 싶다.',[0,10,8],'berries'],
- raw:['안 익힌 물고기','으, 비린내. 아무래도 구워 먹는 게 낫겠다.',[-10,20,-12],3],
+ raw:['안 익힌 물고기','으, 비린내. 먹으면 30초 동안 갈증이 나서 2초마다 수분이 1씩 줄어든다.',[-10,20,-12],3],
  grilled:['구운 물고기','껍질이 바삭하게 잘 구워졌다. 소금만 좀 있으면 딱인데.',[0,45,0],'grilled'],
  crop:['곡물','한 줌 쥐었더니 손가락 사이로 다 빠져나간다.',[0,22,0],'crop']
 }
@@ -1199,8 +1193,11 @@ S.bushReturns??=[]
 S.treeReturns??=[]
 S.stoneReturns??=[]
 const regrowth=new Map()
+const cooking=new Map()
+const cookSeconds=6
 for(const m of S.maps)for(const n in m){
   const a=m[n]
+  if(a.k==='fire'&&Number.isFinite(a.cookUntil))cooking.set(a,{m,n:+n})
   if(a.regen==='tree'){
     S.treeReturns.push({isle:S.maps.indexOf(m),from:+n,at:a.at})
     delete a.regen;delete a.at
@@ -1324,6 +1321,10 @@ function consume(k,auto=false){
  if(k==='coconut')S.r[2]--
  if(k==='water')S.r[4]--;else gainFood(k,-1)
  S.v=S.v.map((v,i)=>Math.max(0,Math.min(100,v+items[k][2][i])))
+ if(k==='raw'){
+   S.thirst={elapsed:0,source:'raw'}
+   started=true
+ }
  if(!auto){render();save()}
 }
 function pauseGame(){openBag()}
@@ -1378,6 +1379,7 @@ function updateEffects(){
     $('bleedRemaining').textContent=seconds+'초 남음'
   }else if(!$('bleedInfo').hidden)toggleBleed()
   if(S.thirst){
+    $('thirstCause').textContent=S.thirst.source==='raw'?'안 익힌 물고기를 먹어 갈증이 납니다.':'바닷물을 마셔 갈증이 납니다.'
     const seconds=Math.ceil(30-S.thirst.elapsed)
     $('saltSeconds').textContent=seconds
     $('remaining').textContent=seconds+'초 남음'
@@ -1396,7 +1398,7 @@ function drinkSea(){
   const before=S.v[2]
   S.v[2]=Math.min(100,before+20)
   S.v[0]=Math.max(0,S.v[0]-20)
-  S.thirst={elapsed:0}
+  S.thirst={elapsed:0,source:'sea'}
   S.drankSea=true
   saltPrompt(false)
   if(!S.v[0])return collapse()
@@ -1511,7 +1513,7 @@ html+=card('port','상선단 Lv.'+S.fleet,'분당 50 주화씩 증가<br>'+cost(
 jobs.forEach((k,j)=>html+=card(k,roles[j]+' Lv.'+S.lv[j],cost(upgrade(j)),'연구','trade('+j+')',can(upgrade(j))))}}
 $('list').innerHTML=html
 $('history').innerHTML='<b>항해 일지</b>';for(let msg of S.log){let p=document.createElement('p');p.textContent=msg;$('history').append(p)}
-$('tools').innerHTML=['build','cook','weave'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
+$('tools').innerHTML=['build','weave'].includes(gathering?.action)?'<button onclick="cancel()">작업 취소 ×</button>':place?'<button onclick="cancel()">빈 땅 선택 · 취소 ×</button>':''
 }
 function cancel(){seaTarget=null;$('saltInfo').hidden=true;waterPose=null;clearDirections();stopWork();if(path.length&&travel>0)faceTile(path[0]);gathering=null;travel=0;fishing=false;place='';moving=null;path=[];target=null;render()}
 const weaveSeconds=2
@@ -1742,7 +1744,7 @@ function stepSound(surface){
     scatter(toe,.068,5,1150,3400,.085)
   }
 }
-const workInterval={weave:1,build:.75,cook:.84,rope:.68,wreck:.91,tree:1.12,boulder:1.2,rock:.82,bare:.72,bush:.72,fish:1.27}
+const workInterval={weave:1,build:.75,rope:.68,wreck:.91,tree:1.12,boulder:1.2,rock:.82,bare:.72,bush:.72,fish:1.27}
 let workBus
 function stopWork(){
   if(!workBus)return
@@ -1928,15 +1930,23 @@ if(!place&&!fishing&&k==='bench'){
   $('workshop').showModal()
   return
 }
-if(!fishing&&(place||k==='fire')){
-  const action=place?'build':'cook'
-  if(dist(n,S.p)!==1||place&&k){cancel();return say('옆 칸에서 작업할 수 없습니다')}
-  if(action==='cook'&&!S.food.raw)return say('낚시로 안 익힌 물고기를 먼저 얻으세요')
+if(!fishing&&!place&&k==='fire'){
+  if(dist(n,S.p)!==1)return say('모닥불 옆으로 이동하세요')
+  if(cooking.has(a))return say('물고기를 굽는 중이에요.')
+  if(!S.food.raw)return say('낚시로 안 익힌 물고기를 먼저 얻으세요')
   faceTile(n)
-  gathering={n,action,building:place,from:moving,time:0,total:place?buildTimes[place]:6,nextSound:workInterval[action]}
+  gainFood('raw',-1)
+  a.cookUntil=S.t+cookSeconds
+  cooking.set(a,{m:map(),n})
+  collectSound('cook')
+  say('물고기를 불에 올렸어요. 6초 뒤에 익어요.')
+  render();save();return
+}
+if(!fishing&&place){
+  if(dist(n,S.p)!==1||place&&k){cancel();return say('옆 칸에서 작업할 수 없습니다')}
+  faceTile(n)
+  gathering={n,action:'build',building:place,from:moving,time:0,total:buildTimes[place],nextSound:chopContact*workInterval.build}
   place='';moving=null
-  if(action==='build')gathering.nextSound=chopContact*workInterval.build
-  else collectSound(action)
   render();return
 }
 if(fishing||duration[k]){
@@ -1982,11 +1992,6 @@ function finishGather(){
   const {action:k,n,building,from,caught}=gathering,a=map()[n]
   workBus=null // Let completed actions ring out naturally.
   gathering=null
-  if(k==='cook'){
-    if(a.k!=='fire'||dist(S.p,n)!==1||!S.food.raw)return say('조리를 마칠 수 없습니다')
-    S.food.raw--;S.food.grilled++;collectSound(k,true);showGain(n,'구운 물고기 +1')
-    render();save();return
-  }
   if(k==='build'){
     const [name,,cost]=recipes[building]
     if(a.k||dist(S.p,n)!==1||(from===null?!can(cost):map()[from]?.k!==building)){
@@ -1996,6 +2001,11 @@ function finishGather(){
       pay(cost);buildingTotals[building]=count(building)+1
     }else{
       const old=map()[from];a.cool=old.cool||0;old.k=null;delete old.cool
+      if(cooking.delete(old)){
+        a.cookUntil=old.cookUntil
+        delete old.cookUntil
+        cooking.set(a,{m:map(),n})
+      }
       memory()[from]=null
     }
     if(a.regen){
@@ -2098,12 +2108,25 @@ function processReturns(queue,kind){
     if(S.t>=job.at&&respawnResource(job,kind||job.kind))queue.splice(i,1)
   }
 }
+function finishCooking(){
+  for(const [fire,{m,n}] of cooking){
+    if(S.t<fire.cookUntil)continue
+    cooking.delete(fire)
+    delete fire.cookUntil
+    gainFood('grilled',1)
+    if(m===map()&&visible.has(n)){
+      collectSound('cook',true)
+      showGain(n,'구운 물고기 +1')
+    }else say('구운 물고기 +1')
+    render();save()
+  }
+}
 function tick(dt){
 if(document.hidden||opening!==null)return
 const previous=Math.floor(S.clock)
 S.clock+=dt
 if(Math.floor(S.clock)!==previous)updateClock()
-if(!started)return
+if(!started&&!cooking.size&&!S.thirst)return
 if(S.v[0]<=0)return collapse()
 tickThirst(dt)
 const bleeding=!!S.bleed
@@ -2128,6 +2151,7 @@ if(gathering){
   }
 }
 let old=S.t;S.t+=dt;if(path.length)travel+=dt
+if(cooking.size)finishCooking()
 while(path.length&&travel>=stride){
 
   if(blocked(map()[path[0]].k)){cancel();say('야자수가 길을 막고 있습니다');break}
@@ -2464,12 +2488,31 @@ if(gathering?.action==='build'){
  sprite(building,x+s/2,y+s*(.94+.055*bounce),s)
  ctx.restore()
 }
-if(gathering?.action==='cook'){
- const {n,time}=gathering
- for(let i=0;i<4;i++){
-   const f=(time*1.3+i*.25)%1
-   box(sx(n)+s*(.45+.14*Math.sin(f*6+i)),sy(n)+s*(.38-f*.6),s*.07,s*.07,'rgba(255,243,202,'+(1-f)+')')
+for(const [fire,{m,n}] of cooking){
+ if(m!==map()||!visible.has(n))continue
+ const x=sx(n),y=sy(n),remaining=fire.cookUntil-S.t
+ const progress=1-remaining/cookSeconds
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(s/20,s/20)
+ for(const post of [3,17]){
+   segment(post,7,post,16,1.8,'#553221')
+   segment(post-.4,7,post-.4,15,.65,'#d99d59')
  }
+ segment(1,8,19,8,1.6,'#603920')
+ segment(1,7.65,19,7.65,.6,'#ffd08a')
+ ctx.drawImage(resourceCanvas('fish'),4,2,12,12)
+ ctx.globalAlpha=progress
+ ctx.drawImage(resourceCanvas('grilled'),4,2,12,12)
+ ctx.restore()
+ ctx.save()
+ ctx.font='bold 12px sans-serif'
+ ctx.textAlign='center'
+ ctx.fillStyle='#102532ed'
+ ctx.fillRect(x+s/2-18,y-17,36,17)
+ ctx.fillStyle='#ffe4a5'
+ ctx.fillText(Math.ceil(remaining)+'초',x+s/2,y-4)
+ ctx.restore()
 }
 if(wind)drawGust(wind)
 if(falling)fallPose();else if(opening!==null&&opening<4.8)wakePose();else person(S.p,'hero')
