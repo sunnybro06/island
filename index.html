@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798811455475"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798813107479"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1055,6 +1055,18 @@ function seedLeafBushes(m,level,seen={}){
     if(seed/2147483647<.035)a.k='bare'
   }
 }
+function increaseResourceDensity(m,level,seen={},player=null){
+  let seed=21473+level*439
+  for(const key in m){
+    const n=Number(key),tile=m[n]
+    seed=seed*16807%2147483647
+    if(tile.s||tile.k||tile.regen||n===player||n in seen||dist(n,home)<=5)continue
+    const roll=seed/2147483647
+    if(roll>=.18)continue
+    tile.k=roll<.036?'tree':roll<.054?'boulder':roll<.108?'rock':roll<.153?'bush':'bare'
+    if(tile.k==='tree')tile.fruitless=Math.random()<.5
+  }
+}
 function world(level){
   const m={}
   let seed=634+level*81
@@ -1084,6 +1096,7 @@ function world(level){
   for(const tile of Object.values(m))if(tile.k==='tree')tile.fruitless=Math.random()<.5
   m[home-1-2*COLS].fruitless=false
   m[home+3-COLS].fruitless=true
+  increaseResourceDensity(m,level)
   return m
 }
 let S={leafBushes:true,clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
@@ -1843,6 +1856,10 @@ if(!S.clusterVersion){S.maps.forEach((m,j)=>addClusters(m,j,S.fog[j]));S.cluster
 if(!S.leafBushes){
   S.maps.forEach((m,j)=>seedLeafBushes(m,j,S.fog[j]))
   S.leafBushes=true
+}
+if(!S.denseResources){
+  if(hasPlayer)S.maps.forEach((m,j)=>increaseResourceDensity(m,j,S.fog[j],j===S.isle?S.p:null))
+  S.denseResources=true
 }
 const sight=5,visible=new Set()
 const memory=()=>S.fog[S.isle]??={}
