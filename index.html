@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798781932235"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798782252939"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1336,7 +1336,7 @@ function renderVitals(){
   $('injury').style.opacity=Math.max(0,Math.min(1,(100-health)/100))
   $('bars').innerHTML=S.v.map((v,i)=>'<div class="row"><b style="color:'+['#ff7972','#ffc667','#65d6ff'][i]+'">'+['♥','◆','●'][i]+'</b>'+['체력','허기','수분'][i]+'<div class="track"><i style="background:'+['#ff7972','#ffc667','#65d6ff'][i]+';width:'+v+'%"></i></div><span>'+Math.ceil(v)+'</span></div>').join('')
   const steps=running?S.runSteps:S.steps
-  $('bars').innerHTML+='<small style="display:block;text-align:center;white-space:nowrap;font-size:11px">이동 '+steps+' / '+stepLimit()+' <span style="color:#ffca70">허기 −1</span> <span style="color:#74d9ff">수분 −2</span></small>'
+  $('bars').innerHTML+='<small style="display:block;text-align:center;white-space:nowrap;font-size:11px">활동 '+steps+' / '+stepLimit()+' <span style="color:#ffca70">허기 −1</span> <span style="color:#74d9ff">수분 −2</span></small>'
 }
 function shoesEquipped(){
   return !!S.gear?.leafShoes&&!S.shoesOff
@@ -1879,6 +1879,7 @@ function finishGather(){
     else{
       collectSound(k,true)
       gainFood('raw',1)
+      recordStep()
       showGain(n,'안 익힌 물고기 +1')
     }
     render()
@@ -1886,6 +1887,7 @@ function finishGather(){
     return
   }
   if(a.k!==k||dist(S.p,n)!==1)return
+  recordStep()
   const i={wreck:0,tree:1,rock:2,boulder:2,bush:3,rope:6,bare:7}[k]
   const gain={wreck:1,rope:1,bush:1,rock:1,tree:2,boulder:3,bare:1}[k]
   collectSound(k,true)
@@ -1916,7 +1918,7 @@ function finishGather(){
     a.at=S.t+35
   }
   render()
-  if(k==='tree'||k==='bush'||k==='bare'||k==='wreck')save()
+  save()
 }
 function respawnPlant(job,tree){
   const m=S.maps[job.isle],active=job.isle===S.isle
