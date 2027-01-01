@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798813107479"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798813543809"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -91,6 +91,7 @@ aside button:hover,#modal button:hover{filter:brightness(1.13)}
 #meters{border-color:var(--rule)}#slots>*{background:#b99d6957;border-color:#b7945d;border-radius:5px}
 #modal #slots button{padding:0;border-color:var(--rule);background:#fff2c485;box-shadow:inset 0 0 8px #8554223b}
 #modal #slots .chosen,#modal #slots button:hover{background:#ffe3a0;box-shadow:inset 0 0 0 2px #965429}
+#modal #slots button:disabled{opacity:.32;filter:grayscale(.65);cursor:default;box-shadow:none;background:#fff2c485}
 #slots b{color:var(--ink);text-shadow:0 1px #fff0c9}#detail{margin:0}
 #detail .loss{color:#9b3523}
 @media(min-width:1051px){main{grid-template-columns:minmax(0,1fr) clamp(352px,25vw,420px)}}
@@ -618,6 +619,17 @@ if(k==='coconut'){
  oval(10,7.6,3.6,1.6,'#69b7c1',-.2)
  box(8,7,3,1,'#e7ffff');box(12,8,1,.5,w)
 }
+if(k==='roastedBerries'){
+  segment(1,17,19,3,1.6,'#62391c')
+  segment(1,16.6,19,2.6,.6,'#ffc274')
+  for(const [x,t] of [[5,14],[10,10],[15,6]]){
+    berry(x,t,3.7)
+    oval(x,t,3.2,3,'#ad4523')
+    oval(x-.5,t-.5,2.6,2.4,'#e77939')
+    box(x-2,t-1.8,1.4,1,'#ffc26b')
+    segment(x-1,t+1,x+1,t-1,.7,'#713222')
+  }
+}
 if(k==='berries'){
  poly('#245e38',10,8,2,5,4,2,10,4,16,1,18,5)
  poly('#7fc849',10,7,3,4,5,3,10,5,16,2,14,5)
@@ -1005,7 +1017,7 @@ weave:['끈','잎 2개를 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,2],'loom'],
 loom:['끈틀','잎 2개로 끈 1개 제작',[0,4,1],'bench'],
 bench:['기초 제작대','도구 제작과 시설 배치',[0,5],'axe'],
 rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 가능',[4,5,2],'bench'],
-fire:['모닥불','클릭해 물고기 굽기 · 20초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
+fire:['모닥불','클릭해 생선과 열매 굽기 · 20초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
 // Rope is the seventh resource so legacy inventory indices remain stable.
 const ropeCosts={bench:1,rod:2,pick:1,still:1,hut:3,beacon:2,camp:3,farm:2,mine:4,well:4,shop:4,port:10,tower:6}
@@ -1152,6 +1164,7 @@ const foods={
  ration:['비상식량','비상시에만 먹으라는데… 지금이 딱 그때네.',[0,25,0],'ration'],
  coconut:['코코넛','귀에 대고 흔들면 안에서 찰랑찰랑 소리가 난다. 먹을 때 돌 1개를 소모한다.',[0,10,20],'coconut'],
  berries:['섬 열매','새콤달콤하다. 한 알만 더 먹고 싶다.',[0,10,8],'berries'],
+ roastedBerries:['구운 열매','불에 살짝 구웠더니 단맛이 더 진해졌다.',[0,15,6],'roastedBerries'],
  raw:['안 익힌 물고기','으, 비린내. 먹으면 30초 동안 갈증이 나서 2초마다 수분이 1씩 줄어든다.',[-10,20,-12],3],
  grilled:['구운 물고기','껍질이 바삭하게 잘 구워졌다. 소금만 좀 있으면 딱인데.',[0,45,0],'grilled'],
  crop:['곡물','한 줌 쥐었더니 손가락 사이로 다 빠져나간다.',[0,22,0],'crop']
@@ -1212,11 +1225,13 @@ S.stoneReturns??=[]
 const regrowth=new Map()
 const cooking=new Map()
 const cookSeconds=20
+const cookRecipes={raw:'grilled',berries:'roastedBerries'}
 function trackCooking(fire,m,n){
+  fire.cookItem??='raw'
   const button=document.createElement('button')
   button.className='fishPickup'
   button.textContent='획득'
-  button.setAttribute('aria-label','구운 물고기 획득')
+  button.setAttribute('aria-label',foods[cookRecipes[fire.cookItem]][0]+' 획득')
   button.hidden=true
   button.onclick=()=>{
     if(m!==map()||fire.cookUntil>S.t||place||opening!==null)return
@@ -1244,7 +1259,7 @@ function gainFood(k,v){S.food[k]+=v;S.r[3]+=v}
 function balanceFood(){
  let extra=Object.values(S.food).reduce((a,b)=>a+b,0)-S.r[3]
  if(extra<0)S.food.ration-=extra
- for(const k of ['raw','crop','berries','ration','coconut','grilled']){
+ for(const k of ['raw','crop','berries','roastedBerries','ration','coconut','grilled']){
    if(extra<=0)break
    const used=Math.min(S.food[k],extra)
    S.food[k]-=used;extra-=used
@@ -1299,11 +1314,13 @@ $('resetGame').onclick=()=>{
 }
 function save(){if(resetting||opening!==null)return;balanceFood();try{localStorage.setItem(key,JSON.stringify(S));return true}catch{console.warn('저장 공간이 부족합니다')}}
 const quantity=k=>foods[k]?S.food[k]:materials[k]?S.r[items[k][3]]:Number(!!S.gear[k])
-let selected=null
+let selected=null,cookingTile=null
 $('bag').innerHTML=ico('bag',36)
-function openBag(k){
+function openBag(k,fireTile=null){
  $('saltInfo').hidden=true
  clearDirections();balanceFood()
+ cookingTile=fireTile
+ $('bagTitle').textContent=fireTile===null?'배낭':'모닥불 · 재료 선택'
  selected=k&&quantity(k)?k:null
  drawBag()
  modal.showModal()
@@ -1315,10 +1332,26 @@ function updateBagMeters(){
 function drawBag(){
  bagState=Object.keys(items).map(quantity).join(',')
  const keys=Object.keys(items).filter(k=>quantity(k)>0)
- if(!keys.includes(selected))selected=keys[0]
+ const cookingMode=cookingTile!==null
+ const usable=cookingMode?keys.filter(k=>cookRecipes[k]):keys
+ if(!usable.includes(selected))selected=usable[0]
  $('summary').textContent='식량 합계 '+S.r[3]+'개'
  updateBagMeters()
- $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
+ $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" '+(cookingMode&&!cookRecipes[k]?'disabled ':'')+'class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
+ if(cookingMode){
+   const fire=map()[cookingTile]
+   if(cooking.has(fire)){
+     $('detail').textContent=fire.cookUntil>S.t?'모닥불에서 재료를 굽고 있어요.':'모닥불 위의 획득 버튼을 누르세요.'
+     return
+   }
+   if(!selected){
+     $('detail').textContent='안 익힌 물고기나 섬 열매를 가져오세요.'
+     return
+   }
+   const [name,,effects,img]=foods[cookRecipes[selected]]
+   $('detail').innerHTML=ico(img,80)+'<h2>'+name+'</h2><p>허기 +'+effects[1]+(effects[2]?' · 수분 +'+effects[2]:'')+'</p><button class="ready" onclick="startCooking()">굽기 · '+cookSeconds+'초</button>'
+   return
+ }
  if(!selected){$('detail').textContent='배낭이 비어 있습니다.';return}
  const [name,desc,stats,img]=items[selected]
  let html=ico(img,80)+'<div class="row between"><h2>'+name+'</h2><small>× '+quantity(selected)+'</small></div><p>'+desc+'</p>'
@@ -1333,7 +1366,19 @@ function drawBag(){
  }
  $('detail').innerHTML=html
 }
-$('slots').onclick=e=>{const btn=e.target.closest('button');if(btn){selected=btn.dataset.id;drawBag()}}
+$('slots').onclick=e=>{const btn=e.target.closest('button');if(btn&&!btn.disabled){selected=btn.dataset.id;drawBag()}}
+function startCooking(){
+  const n=cookingTile,fire=map()[n]
+  if(!modal.open||fire?.k!=='fire'||dist(S.p,n)!==1||cooking.has(fire)||!cookRecipes[selected]||!quantity(selected))return
+  fire.cookItem=selected
+  fire.cookUntil=S.t+cookSeconds
+  gainFood(selected,-1)
+  trackCooking(fire,map(),n)
+  modal.close()
+  collectSound('cook')
+  say(items[selected][0]+' · 굽기 시작')
+  render();save()
+}
 function toggleShoes(){
  if(!S.gear.leafShoes)return
  S.shoesOff=shoesEquipped()
@@ -1468,7 +1513,7 @@ function renderVitals(){
     else{
       updateBagMeters()
       const button=$('detail').querySelector('button')
-      if(button&&items[selected][2]&&button.disabled===canConsume(selected))drawBag()
+      if(cookingTile===null&&button&&items[selected][2]&&button.disabled===canConsume(selected))drawBag()
     }
   }
   updateEffects()
@@ -1971,27 +2016,21 @@ if(!place&&!fishing&&k==='bench'){
 }
 if(!fishing&&!place&&k==='fire'){
   if(dist(n,S.p)!==1)return say('모닥불 옆으로 이동하세요')
-  if(cooking.has(a)){
-    if(a.cookUntil>S.t)return say('물고기를 굽는 중이에요.')
-    if(!collecting)return say('모닥불 위의 획득 버튼을 누르세요.')
-    faceTile(n)
+  faceTile(n)
+  if(collecting){
+    if(!cooking.has(a)||a.cookUntil>S.t)return
+    const result=cookRecipes[a.cookItem]
     cooking.get(a).button.remove()
     cooking.delete(a)
     delete a.cookUntil
-    gainFood('grilled',1)
+    delete a.cookItem
+    gainFood(result,1)
     collectSound('cook',true)
-    showGain(n,'구운 물고기 +1')
+    showGain(n,foods[result][0]+' +1')
     render();save();return
   }
-  if(collecting)return
-  if(!S.food.raw)return say('낚시로 안 익힌 물고기를 먼저 얻으세요')
-  faceTile(n)
-  gainFood('raw',-1)
-  a.cookUntil=S.t+cookSeconds
-  trackCooking(a,map(),n)
-  collectSound('cook')
-  say('물고기를 불에 올렸어요. 20초 뒤에 익어요.')
-  render();save();return
+  openBag(null,n)
+  return
 }
 if(!fishing&&place){
   if(dist(n,S.p)!==1||place&&k){cancel();return say('옆 칸에서 작업할 수 없습니다')}
@@ -2056,6 +2095,8 @@ function finishGather(){
         cooking.get(old).button.remove()
         cooking.delete(old)
         a.cookUntil=old.cookUntil
+        a.cookItem=old.cookItem
+        delete old.cookItem
         delete old.cookUntil
         trackCooking(a,map(),n)
       }
@@ -2546,9 +2587,9 @@ for(const [fire,{m,n,button}] of cooking){
  }
  segment(1,8,19,8,1.6,'#603920')
  segment(1,7.65,19,7.65,.6,'#ffd08a')
- ctx.drawImage(resourceCanvas('fish'),4,2,12,12)
+ ctx.drawImage(resourceCanvas(foods[fire.cookItem][3]),4,2,12,12)
  ctx.globalAlpha=progress
- ctx.drawImage(resourceCanvas('grilled'),4,2,12,12)
+ ctx.drawImage(resourceCanvas(cookRecipes[fire.cookItem]),4,2,12,12)
  ctx.restore()
  if(!remaining)continue
  ctx.save()
@@ -2569,7 +2610,7 @@ if(place&&hover in memory()&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
 fogMask(view,()=>{for(const n of edgePalms)drawResource(n,'tree')})
 workBar();drawGains()
 }
-function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 물고기 굽기 20초':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
+function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 생선과 열매 굽기 20초':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
 sea.oncontextmenu=e=>e.preventDefault()
 sea.onpointerdown=e=>{
   if(e.button!==0&&e.button!==2)return
