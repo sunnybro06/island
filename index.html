@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798783736532"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798800334875"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1197,6 +1197,7 @@ if(!S.ropeLayout){
 // Restore pending regrowth once. Only these tiles need a timer check.
 S.bushReturns??=[]
 S.treeReturns??=[]
+S.stoneReturns??=[]
 const regrowth=new Map()
 for(const m of S.maps)for(const n in m){
   const a=m[n]
@@ -2059,6 +2060,9 @@ function finishGather(){
   }else if(k==='tree'){
     delete a.fruitless
     S.treeReturns.push({isle:S.isle,from:n,at:S.t+60})
+  }else if(k==='rock'||k==='boulder'){
+    const delay=k==='rock'?35:60
+    S.stoneReturns.push({isle:S.isle,from:n,at:S.t+delay,kind:k})
   }else if(k==='bush'){
     regrowth.set(a,{m:map(),n})
     a.regen=k
@@ -2067,9 +2071,9 @@ function finishGather(){
   render()
   save()
 }
-function respawnPlant(job,tree){
+function respawnResource(job,kind){
   const m=S.maps[job.isle],active=job.isle===S.isle
-  // Sample only explored ground on the island where the plant was harvested.
+  // Sample explored, vacant ground on the original island.
   const seen=S.fog[job.isle]||{}
   let n=null,count=0
   for(const key in seen){
@@ -2080,17 +2084,19 @@ function respawnPlant(job,tree){
   }
   if(n===null)return false
   const a=m[n]
-  if(tree){
-    a.k='tree'
-    a.fruitless=Math.random()<.5
-    return true
-  }
-  a.k='bare'
-  if(job.fruit){
+  a.k=kind
+  if(kind==='tree')a.fruitless=Math.random()<.5
+  if(kind==='bare'&&job.fruit){
     a.regen='bush';a.at=S.t+35
     regrowth.set(a,{m,n})
   }
   return true
+}
+function processReturns(queue,kind){
+  for(let i=queue.length-1;i>=0;i--){
+    const job=queue[i]
+    if(S.t>=job.at&&respawnResource(job,kind||job.kind))queue.splice(i,1)
+  }
 }
 function tick(dt){
 if(document.hidden||opening!==null)return
@@ -2142,14 +2148,9 @@ while(path.length&&travel>=stride){
 }
 if(Math.floor(S.t)===Math.floor(old))return
 let t=Math.floor(S.t)
-for(let i=S.bushReturns.length-1;i>=0;i--){
-  const job=S.bushReturns[i]
-  if(S.t>=job.at&&respawnPlant(job,false))S.bushReturns.splice(i,1)
-}
-for(let i=S.treeReturns.length-1;i>=0;i--){
-  const job=S.treeReturns[i]
-  if(S.t>=job.at&&respawnPlant(job,true))S.treeReturns.splice(i,1)
-}
+processReturns(S.bushReturns,'bare')
+processReturns(S.treeReturns,'tree')
+processReturns(S.stoneReturns)
 for(const [a,{m,n}] of regrowth){
   if(S.t<a.at)continue
   if(m===map()&&n===gathering?.n)continue
