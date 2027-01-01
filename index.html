@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798783162522"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798783490188"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -149,6 +149,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 #saltInfo .risk{background:#8e392e;border-color:#ea9763}
 #seaHint{top:18px;left:50%;transform:translateX(-50%);width:min(310px,92%);padding:9px 12px;text-align:center;line-height:1.55;pointer-events:none;color:#fff1c6}
 #seaHint small{display:block;color:#ffba9d}
+#seaHint button{pointer-events:auto;min-width:80px;min-height:36px;margin-top:6px;padding:6px 14px;background:#285550;color:#fff1c6;border:1px solid #b2d1b9}
 @media(max-width:790px){#seaHint{top:108px;font-size:12px;width:min(280px,76%)}}
 @media(max-width:1050px){#effects{top:133px}}
 @media(max-width:760px){#effects{left:6px;top:98px}#thirst,#bleed{width:35px;height:35px}#thirstInfo,#bleedInfo{max-width:calc(100vw - 100px)}#saltInfo{bottom:52px}}
@@ -204,7 +205,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 <button id="bleed" aria-label="출혈 효과" aria-expanded="false" onclick="toggleBleed()" hidden></button>
 <div class="panel" id="bleedInfo" hidden><b style="color:#ff9785">출혈</b> · <span id="bleedRemaining"></span><br>날카로운 나무 파편에 손을 베었습니다.<br><small>10초 동안 매초 체력 −1<br>출혈 중에는 체력이 자연 회복되지 않습니다.</small></div>
 <div class="panel" id="thirstInfo" hidden><b class="gold">갈증</b> · <span id="remaining"></span><br>바닷물을 마셔 갈증이 납니다.<br><small>30초 동안 2초마다 수분 −1<br>효과가 끝나야 바닷물을 다시 마실 수 있습니다.</small></div></div>
-<div id="seaHint" class="panel" role="status" hidden>바다를 누르면 바닷물을 마실 수 있어요.<small>수분 +20 · 체력 −20 · 갈증 30초</small></div>
+<div id="seaHint" class="panel" hidden><div role="status">바다를 누르면 바닷물을 마실 수 있어요.<small>수분 +20 · 체력 −20 · 갈증 30초</small></div><button id="seaHintConfirm">확인</button></div>
 <div id="saltInfo" class="panel" hidden>
 <b id="waterQuestion">바닷물을 마실까요?</b><br>
 <span id="saltCost"><span style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small></span>
@@ -991,8 +992,8 @@ const recipes={
 axe:['돌 도끼','야자수 벌목 가능',[2,0,2,0,0,0,1]],
 leafShoes:['잎 신발','제작 즉시 착용',[0,0,0,0,0,0,0,3],'bench'],
 weave:['끈','잎 2개를 꼬아 끈 1개 제작',[0,0,0,0,0,0,0,2],'loom'],
-loom:['끈틀','잎 2개로 끈 1개 제작',[0,4,1],'axe'],
-bench:['기초 제작대','낚싯대, 곡괭이, 잎 신발, 모닥불 해금',[0,5],'axe'],
+loom:['끈틀','잎 2개로 끈 1개 제작',[0,4,1],'bench'],
+bench:['기초 제작대','도구 제작과 시설 배치',[0,5],'axe'],
 rod:['낚싯대','해변에서 식량 확보',[2,2],'bench'],pick:['곡괭이','큰 바위 채굴 가능',[4,5,2],'bench'],
 fire:['모닥불','클릭해 물고기 굽기 · 6초',[2,5,4],'bench'],still:['해수 증류기','클릭해 식수 4개 생산',[5,6,3],'fire'],hut:['오두막','주민 정원 +3',[6,18,10],'still'],beacon:['구조 봉화','주민 구조 가능',[10,28,18,8,6],'hut'],
 camp:['벌목장','벌목꾼 3명 배치',[6,36,18],'beacon'],farm:['농장','농부 3명 배치',[4,46,20,10],'beacon'],mine:['채석장','광부 3명 배치',[10,55,26],'camp'],well:['우물','물지기 3명 배치',[10,42,44],'farm'],shop:['공방','나무 파편과 끈 생산',[20,90,70],'mine'],port:['교역항','교역과 항해 개방',[40,180,120,50,30],'shop'],tower:['등대','항로 개척에 필요',[80,340,300,0,0,200],'port']}
@@ -1123,6 +1124,7 @@ let gathering=null,waterPose=null
 let tab=0,place='',moving=null,path=[],target=null,hover=null,notice,last=0,started=S.t>0,travel=0
 const buildingTotals={};for(const m of S.maps)for(const a of Object.values(m))if(recipes[a.k])buildingTotals[a.k]=(buildingTotals[a.k]||0)+1;
 const map=()=>S.maps[S.isle],count=k=>buildingTotals[k]||0,has=k=>!k||S.gear[k]||count(k)>0,can=c=>c.every((v,i)=>v<=S.r[i]),pay=c=>c.forEach((v,i)=>S.r[i]-=v)
+const localBench=()=>Object.values(map()).some(tile=>tile.k==='bench')
 const foods={
  ration:['비상식량','비상시에만 먹으라는데… 지금이 딱 그때네.',[0,25,0],'ration'],
  coconut:['코코넛','귀에 대고 흔들면 안에서 찰랑찰랑 소리가 난다. 먹을 때 돌 1개를 소모한다.',[0,10,20],'coconut'],
@@ -1406,6 +1408,11 @@ function tickThirst(dt){
   if(elapsed>=30)S.thirst=null
   if(drain||Math.floor(old)!==Math.floor(elapsed))renderVitals()
 }
+$('seaHintConfirm').onclick=()=>{
+  S.seaHintConfirmed=true
+  $('seaHint').hidden=true
+  save()
+}
 function renderVitals(){
   if(modal.open){
     if(bagState!==Object.keys(items).map(quantity).join(','))drawBag()
@@ -1417,7 +1424,7 @@ function renderVitals(){
   }
   updateEffects()
   const [health,hunger,water]=S.v
-  $('seaHint').hidden=water>20||S.drankSea||S.fallen
+  $('seaHint').hidden=water>20||S.drankSea||S.seaHintConfirmed||S.fallen
   $('bars').classList.toggle('urgent',hunger<=20||water<=20)
   $('injury').style.opacity=Math.max(0,Math.min(1,(100-health)/100))
   $('bars').innerHTML=S.v.map((v,i)=>'<div class="row"><b style="color:'+['#ff7972','#ffc667','#65d6ff'][i]+'">'+['♥','◆','●'][i]+'</b>'+['체력','허기','수분'][i]+'<div class="track"><i style="background:'+['#ff7972','#ffc667','#65d6ff'][i]+';width:'+v+'%"></i></div><span>'+Math.ceil(v)+'</span></div>').join('')
@@ -1444,13 +1451,13 @@ function recordStep(){
 }
 function recipeCard(k,inWorkshop=false){
  const building=!!buildTimes[k]
- const [name,desc,c,pre]=recipes[k],done=has(k),repeat=building&&jobs.concat('hut','still','fire').includes(k)
+ const [name,desc,c,pre]=recipes[k],done=k==='bench'?localBench():has(k),repeat=building&&jobs.concat('hut','still','fire').includes(k)
  if((!building&&done)||(!has(pre)&&!done))return ''
  const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
  return '<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(building?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" '+(inWorkshop&&!can(c)?'disabled ':'')+'onclick="make(&quot;'+k+'&quot;)">'+(building?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
 }
 function drawWorkshop(){
- $('benchList').innerHTML=Object.keys(recipes).filter(k=>recipes[k][3]==='bench').map(k=>recipeCard(k,true)).join('')
+ $('benchList').innerHTML=Object.keys(recipes).filter(k=>k!=='bench'&&(buildTimes[k]||recipes[k][3]==='bench')).map(k=>recipeCard(k,true)).join('')
 }
 function render(){
 if($('batch').open)updateBatch()
@@ -1461,7 +1468,9 @@ $('location').innerHTML=ico('tree',23)+names[S.isle]+(S.pop?' · '+S.pop+'명':'
 let next=stages.find(k=>!has(k)),i=next?stages.indexOf(next):stages.length
 let title=next?recipes[next][0]+(buildTimes[next]?' 건설':' 제작'):S.maps.length<5?'새로운 섬 개척':S.phase===60?'해상 왕국 완성':projects[Math.floor(S.phase/10)]+' · '+(1+S.phase%10)+'/10'
 let info=['나무 파편과 작은 돌, 둥글게 감긴 끈을 주우세요. 세 재료는 한 번 주우면 다시 생기지 않습니다.','야자수를 베어 목재를 모으고 건설 탭에서 기초 제작대를 지으세요.','기초 제작대를 눌러 낚싯대를 제작하세요.','작은 돌을 클릭해 돌을 모은 뒤 건설 탭에서 모닥불을 지으세요.','증류기를 지어 식수를 확보하세요.','생존자를 위한 거처를 마련하세요.','불빛으로 지나가는 배에 신호를 보내세요.'][i]||(!S.pop?'주민 탭에서 첫 생존자를 구조하세요.':next?recipes[next][1]:'교역 탭에서 계약을 완료하고 선단을 키우세요.')
-if(next&&recipes[next][2][6]>S.r[6]&&has('axe'))info+=' 끈이 부족하면 끈틀에서 잎 2개로 끈 1개를 만드세요.'
+if(next==='fire')info='작은 돌을 모은 뒤 기초 제작대를 눌러 모닥불을 배치하세요.'
+if(next&&next!=='bench'&&has('bench')&&!localBench())info='이 섬의 건설 탭에서 기초 제작대를 먼저 지으세요.'
+if(next&&recipes[next][2][6]>S.r[6]&&has('bench'))info+=' 끈이 부족하면 끈틀에서 잎 2개로 끈 1개를 만드세요.'
 let progress=next?recipes[next][2].map((v,j)=>v?Math.min(v,S.r[j])/v:null).filter(a=>a!==null):[S.maps.length<5?S.maps.length/5:S.phase/60]
 const unlocked=unlockedTabs()
 if(!unlocked[tab])tab=0
@@ -1469,7 +1478,7 @@ const ratio=Math.round(100*progress.reduce((a,b)=>a+b)/progress.length)
 $('goal').innerHTML='<div class="row between"><b class="chapter">'+['표류','생존','정착','개척','번영'][i<3?0:i<5?1:i<7?2:i<12?3:4]+' 단계</b><small>목표 '+String(i+1).padStart(2,'0')+'</small></div><h2>'+(i===0?'첫 도구 만들기':title)+'</h2><p>'+info+'</p><div class="row"><div class="track"><i style="width:'+ratio+'%"></i></div><small>'+ratio+'%</small></div>'
 $('nav').innerHTML=['제작','건설','주민','교역'].map((s,j)=>unlocked[j]?'<button aria-pressed="'+(j===tab)+'" class="'+(j===tab?'active':'')+'" onclick="change('+j+')">'+s+'</button>':'').join('')
 let html=''
-if(tab<2)for(const k of (tab?Object.keys(buildTimes):['axe']))html+=recipeCard(k)
+if(tab<2)html=recipeCard(tab?'bench':'axe')
 if($('workshop').open)drawWorkshop()
 if(tab===2){
 if(!has('beacon'))html=card('beacon','구조 신호','오두막과 구조 봉화를 지으면 생존자가 찾아옵니다.')
@@ -1516,7 +1525,8 @@ function make(k){
 const [name,,c,pre]=recipes[k]
 if(!has(pre))return say(recipes[pre][0]+'부터 완성하세요')
 if(gearNotes[k]&&has(k))return
-if(k==='bench'&&has(k))return say('이미 제작대가 있습니다')
+if(k==='bench'&&localBench())return say('이 섬에 이미 제작대가 있습니다')
+if(k!=='bench'&&k!=='axe'&&k!=='weave'&&!$('workshop').open)return say('기초 제작대를 눌러 제작하세요')
 if(k==='weave'){
   if(map()[loomTile]?.k!=='loom'||dist(S.p,loomTile)!==1)return say('끈틀을 눌러 제작하세요')
   $('amount').value=1
@@ -1986,7 +1996,7 @@ function finishGather(){
     }
     a.k=building;collectSound(k,true)
     if(building==='bench'&&from===null){
-      tab=0;say('기초 제작대 완성 · 제작대를 눌러 도구를 만드세요',true)
+      tab=0;say('기초 제작대 완성 · 제작대를 눌러 도구와 시설을 만드세요',true)
     }else say(name+' 건설 완료',true)
     cancel();save();return
   }
