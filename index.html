@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798813781025"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798814020243"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1169,7 +1169,7 @@ const foods={
  berries:['섬 열매','새콤달콤하다. 한 알만 더 먹고 싶다.',[0,10,8],'berries'],
  roastedBerries:['구운 열매','불에 살짝 구웠더니 단맛이 더 진해졌다.',[0,15,6],'roastedBerries'],
  raw:['안 익힌 물고기','으, 비린내. 먹으면 30초 동안 갈증이 나서 2초마다 수분이 1씩 줄어든다.',[-10,20,-12],3],
- grilled:['구운 물고기','껍질이 바삭하게 잘 구워졌다. 소금만 좀 있으면 딱인데.',[0,45,0],'grilled'],
+ grilled:['구운 물고기','껍질이 바삭하게 잘 구워졌다. 소금만 좀 있으면 딱인데.',[0,25,0],'grilled'],
  crop:['곡물','한 줌 쥐었더니 손가락 사이로 다 빠져나간다.',[0,22,0],'crop']
 }
 const materials={
@@ -1439,6 +1439,7 @@ const shoreTile=()=>near(S.p).find(n=>!map()[n])
 $('thirst').innerHTML=ico('thirst',31)+'<b id="saltSeconds"></b>'
 const bleedChance=.15,bleedDuration=10
 const copperChance=.25
+const catchChance=.4
 $('bleed').innerHTML=ico('bleed',31)+'<b id="bleedSeconds"></b>'
 function toggleBleed(){
   if($('bleedInfo').hidden&&!$('thirstInfo').hidden)toggleThirst()
@@ -2065,7 +2066,7 @@ if(fishing||duration[k]){
   if(action!=='fish'&&dist(S.p,n)!==1)return say('상하좌우 한 칸에서만 채집할 수 있습니다')
   if(action==='boulder'&&!has('pick'))return say('곡괭이가 필요합니다')
   if(action==='tree'&&!has('axe'))return say('돌 도끼가 필요합니다')
-  if(action==='fish'&&S.t<(S.fishAt||0))return say('낚시 대기 '+Math.ceil(S.fishAt-S.t)+'초')
+  if(action==='fish')waterPose=null
   gathering={n,action,time:0,total:duration[action],nextSound:workInterval[action]}
   if(toolSwing(action))gathering.nextSound=chopContact*workInterval[action]
   else collectSound(action)
@@ -2142,8 +2143,7 @@ function finishGather(){
     cancel();save();return
   }
   if(k==='fish'){
-    S.fishAt=S.t+7
-    if(!(caught??(Math.random()>=.5))){
+    if(!(caught??(Math.random()<catchChance))){
       if(!reducedMotion.matches)waterPose={action:'fish',missed:true,time:0,total:1.1}
       say('이번에는 물고기를 놓쳤어요.')
     }
@@ -2244,7 +2244,7 @@ if(gathering){
 }
 if(gathering){
   if(gathering.action==='fish'&&gathering.caught===undefined&&gathering.total-gathering.time<=.72){
-    gathering.caught=Math.random()>=.5
+    gathering.caught=Math.random()<catchChance
   }
   if(gathering.time>=gathering.total)finishGather()
   else if(gathering.time>=gathering.nextSound&&gathering.total-gathering.time>.33){
