@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798876119300"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798876406823"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -235,7 +235,7 @@ aside{min-width:0;overflow-wrap:anywhere}
 <b id="waterQuestion">바닷물을 마실까요?</b><br>
 <span id="saltCost"><span style="color:#96e6d3">수분 +20</span>　<span style="color:#ff9c85">체력 −20</span><br><small>갈증 30초 · 2초마다 수분 −1</small></span>
 <div class="row"><button onclick="saltPrompt(false)">취소</button><button id="fillHere" onclick="fillBucket()">바닷물 담기</button><button id="fishHere" onclick="fishHere()">낚시</button><button id="drinkHere" class="risk" onclick="drinkSea()">마시기</button></div></div>
-<div class="panel row" id="location"></div><button class="panel" id="run" aria-pressed="false" onclick="toggleRun()">달리기</button><button id="bag" title="배낭 (B)" aria-label="배낭" onclick="openBag()"></button><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
+<div class="panel row" id="location"></div><button class="panel" id="run" title="달리기 (R)" aria-pressed="false" onclick="toggleRun()">달리기</button><button id="bag" title="배낭 (E)" aria-label="배낭" onclick="openBag()"></button><div id="pad"><button data-key="KeyW" aria-label="위">▲</button><button data-key="KeyA" aria-label="왼쪽">◀</button><button data-key="KeyS" aria-label="아래">▼</button><button data-key="KeyD" aria-label="오른쪽">▶</button></div><button id="locate" class="panel" style="left:14px;bottom:82px;font-size:12px" onclick="centerCamera()" title="좌클릭 드래그로 둘러보기">◎ 내 위치 <kbd>C</kbd></button><div class="tools panel" id="tools"></div><div class="panel" hidden id="tip"></div><div class="panel" hidden id="toast"></div></section><aside><article id="goal"></article><nav id="nav"></nav><div id="list"></div><div id="history"></div>
 <small style="display:block;color:#604c34;margin-top:12px">파도 소리 · <a style="color:inherit" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:NausetBeach.ogg">NausetBeach — Groov3</a> · <a style="color:inherit" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> (발췌·음향 보정·반복 편집)</small>
 <svg class="etch" viewBox="0 0 320 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M7 84q52-5 86 0t75-1 144 0M28 92h65m17 0h39m32-1h102M57 99h18m9 1h46m92-1h29M109 107h50m24-1h22"/>
@@ -2807,18 +2807,20 @@ for(const btn of $('pad').querySelectorAll('button')){
   btn.oncontextmenu=e=>e.preventDefault()
 }
 onkeydown=e=>{
+if(e.code==='Space'||e.key===' '){e.preventDefault();return}
 if($('workshop').open||$('batch').open)return
-if(settings.open){if(e.repeat&&(e.code==='Enter'||e.code==='Space'))e.preventDefault();return}
-if(opening!==null){e.preventDefault();if(!falling&&['Escape','Space','Enter'].includes(e.code))endOpening();return}
+if(settings.open){if(e.repeat&&e.code==='Enter')e.preventDefault();return}
+if(opening!==null){e.preventDefault();if(!falling&&['Escape','Enter'].includes(e.code))endOpening();return}
 if(e.key==='Escape'&&!$('saltInfo').hidden){saltPrompt(false);return}
-if(e.code==='KeyB'&&!e.repeat){if(modal.open)modal.close();else openBag();return}
+if(e.code==='KeyE'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){if(modal.open)modal.close();else openBag();return}
 if(modal.open)return;
+if(e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){toggleRun();return}
 if(directions[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
   e.preventDefault()
   if(!e.repeat)pressDirection(e.code,e.code)
   return
 }
-if(e.code==='KeyC')centerCamera();if(e.key==='Escape')cancel();if(['1','2','3'].includes(e.key))use(+e.key-1);if(e.key===' '){e.preventDefault();openBag()}}
+if(e.code==='KeyC')centerCamera();if(e.key==='Escape')cancel();if(['1','2','3'].includes(e.key))use(+e.key-1)}
 onresize=resize;onpagehide=save;document.onvisibilitychange=()=>{if(document.hidden){stopWork();held.clear();queuedKey=null}save()}
 
 let opening=0,falling=false
