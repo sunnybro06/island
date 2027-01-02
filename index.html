@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798875076701"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798875396339"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1289,10 +1289,11 @@ const regrowth=new Map()
 const cooking=new Map()
 const cookSeconds={raw:20,berries:15,bucket:20}
 const cookRecipes={raw:'grilled',berries:'roastedBerries',bucket:'freshBucket'}
-const bucketWater=['물통 · 물','한 모금 들이켜면 물통이 다시 비워진다.',[0,0,20],'freshBucket']
+const bucketWater=['물통 · 물','한 모금 들이켜면 물통이 다시 비워진다.',[0,0,30],'freshBucket']
+const seaWaterEffects=[-20,0,20]
 function updateBucket(state){
   S.bucketState=state
-  items.bucket=state==='fresh'?bucketWater:state==='sea'?['물통 · 바닷물','모닥불에서 끓여 마실 물을 만들 수 있다.',null,'seaBucket']:['물통',gearNotes.bucket,null,'bucket']
+  items.bucket=state==='fresh'?bucketWater:state==='sea'?['물통 · 바닷물','짠맛이 입안에 오래 남는다.',seaWaterEffects,'seaBucket']:['물통',gearNotes.bucket,null,'bucket']
 }
 updateBucket(S.bucketState||'empty')
 const canCook=k=>k==='bucket'?S.bucketState==='sea':!!cookRecipes[k]
@@ -1432,7 +1433,7 @@ function drawBag(){
      return
    }
    if(selected==='bucket'){
-     $('detail').innerHTML=ico('freshBucket',80)+'<h2>물통 · 물</h2><p>바닷물을 끓이면 수분 +20</p><button class="ready" onclick="startCooking()">끓이기 · '+cookSeconds.bucket+'초</button>'
+     $('detail').innerHTML=ico('freshBucket',80)+'<h2>물통 · 물</h2><p>바닷물을 끓이면 수분 +'+bucketWater[2][2]+'</p><button class="ready" onclick="startCooking()">끓이기 · '+cookSeconds.bucket+'초</button>'
      return
    }
    const [name,,effects,img]=foods[cookRecipes[selected]]
@@ -1449,8 +1450,9 @@ function drawBag(){
    html+='<p>'+(worn?'장착 중':'미장착')+'</p><button class="ready" onclick="toggleShoes()">'+(worn?'장착 해제':'장착')+'</button>'
  }
  if(stats){
+   if(selected==='bucket'&&S.bucketState==='sea')html+='<p class="loss">갈증 30초 · 2초마다 수분 −1</p>'
    html+='<div class="effects">'+stats.map((v,i)=>v?'<span class="'+(v>0?'good':'loss')+'">'+['체력','허기','수분'][i]+' '+(v>0?'+':'')+v+'</span>':'').join('')+'</div>'
-   const label=selected==='coconut'&&!S.r[2]?'돌 1개 필요':['water','bucket'].includes(selected)?'마시기':canConsume(selected)?'먹기':'섭취 불가'
+   const label=selected==='bucket'&&S.bucketState==='sea'&&S.thirst?'갈증이 가실 때까지 대기':selected==='coconut'&&!S.r[2]?'돌 1개 필요':['water','bucket'].includes(selected)?'마시기':canConsume(selected)?'먹기':'섭취 불가'
    html+='<button class="ready" '+(canConsume(selected)?'':'disabled')+' onclick="consume(selected)">'+label+'</button>'
  }
  $('detail').innerHTML=html
@@ -1479,6 +1481,7 @@ function toggleShoes(){
  save()
 }
 function canConsume(k){
+ if(k==='bucket'&&S.bucketState==='sea')return quantity(k)>0&&!S.thirst
  if(k==='coconut'&&S.r[2]<1)return false
  const effect=items[k][2]
  if(!effect)return false
@@ -1486,6 +1489,11 @@ function canConsume(k){
 }
 function consume(k,auto=false){
  if(!canConsume(k))return
+ if(k==='bucket'&&S.bucketState==='sea'){
+   updateBucket('empty')
+   if(modal.open)drawBag()
+   return applySeaDrink()
+ }
  if(k==='coconut')S.r[2]--
  if(k==='water')S.r[4]--
  else if(k!=='bucket')gainFood(k,-1)
@@ -1577,12 +1585,16 @@ function fishHere(){
 function drinkSea(){
   const shore=shoreTile()
   if(S.thirst||shore===undefined||path.length||gathering||place||modal.open||opening!==null)return
-  started=true;faceTile(shore)
+  faceTile(shore)
+  applySeaDrink()
+}
+function applySeaDrink(){
+  started=true
   waterPose={action:'water',time:0,total:.92}
   collectSound('water',true)
   const before=S.v[2]
-  S.v[2]=Math.min(100,before+20)
-  S.v[0]=Math.max(0,S.v[0]-20)
+  S.v[2]=Math.min(100,before+seaWaterEffects[2])
+  S.v[0]=Math.max(0,S.v[0]+seaWaterEffects[0])
   S.thirst={elapsed:0,source:'sea'}
   S.drankSea=true
   saltPrompt(false)
