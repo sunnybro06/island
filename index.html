@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798876406823"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798877180804"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1112,9 +1112,44 @@ function seedLeafBushes(m,level,seen={}){
     if(seed/2147483647<.035)a.k='bare'
   }
 }
-const copperVeinChance=.25
-function assignCopperVein(tile){
-  if(tile.k==='boulder'&&tile.copperVein===undefined)tile.copperVein=Math.random()<copperVeinChance
+const minerals=[{field:'copperVein',chance:.25,radius:4}]
+function clusterMinerals(m){
+  const rocks=Object.keys(m).map(Number).filter(n=>m[n].k==='boulder')
+  for(const n of rocks)for(const mineral of minerals)delete m[n][mineral.field]
+  const free=new Set(rocks)
+  for(const {field,chance,radius} of minerals){
+    let remaining=Math.round(rocks.length*chance)
+    const seeds=[...free]
+    while(remaining>0&&seeds.length){
+      const index=Math.floor(Math.random()*seeds.length)
+      const center=seeds[index]
+      const last=seeds.pop()
+      if(index<seeds.length)seeds[index]=last
+      if(!free.has(center))continue
+      const group=[center]
+      for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
+        const n=center+dx+dy*COLS
+        if(n!==center&&free.has(n)&&Math.hypot(dx,dy)<=radius)group.push(n)
+      }
+      if(group.length<2||(remaining===3&&group.length<3))continue
+      group.sort((a,b)=>dist(a,center)-dist(b,center))
+      let size=Math.min(remaining,group.length,2+Math.floor(Math.random()*3))
+      if(remaining-size===1&&size>2)size--
+      if(remaining===3)size=3
+      for(const n of group.slice(0,size)){
+        m[n][field]=true
+        free.delete(n)
+        remaining--
+      }
+    }
+  }
+}
+function nearMineral(m,n,{field,radius}){
+  for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
+    const tile=m[n+dx+dy*COLS]
+    if(tile?.k==='boulder'&&tile[field]&&Math.hypot(dx,dy)<=radius)return true
+  }
+  return false
 }
 function increaseResourceDensity(m,level,seen={},player=null){
   let seed=21473+level*439
@@ -1126,7 +1161,6 @@ function increaseResourceDensity(m,level,seen={},player=null){
     if(roll>=.18)continue
     tile.k=roll<.036?'tree':roll<.054?'boulder':roll<.108?'rock':roll<.153?'bush':'bare'
     if(tile.k==='tree')tile.fruitless=Math.random()<.5
-    assignCopperVein(tile)
   }
 }
 function world(level){
@@ -1157,11 +1191,11 @@ function world(level){
   m[home-2*COLS].k='bare'
   for(const tile of Object.values(m)){
     if(tile.k==='tree')tile.fruitless=Math.random()<.5
-    assignCopperVein(tile)
   }
   m[home-1-2*COLS].fruitless=false
   m[home+3-COLS].fruitless=true
   increaseResourceDensity(m,level)
+  clusterMinerals(m)
   return m
 }
 let S={leafBushes:true,clusterVersion:1,resourceVersion:1,grid:COLS,t:0,p:home,r:[0,0,0,3,0,0,0,0],v:[100,88,82],maps:[world(0)],isle:0,gear:{},workers:[0,0,0,0,0,0],pop:0,lv:[1,1,1,1,1,1],log:['파도섬에 표류했다. 해변을 살펴보자.'],fleet:0,order:0}
@@ -1316,7 +1350,6 @@ function trackCooking(fire,m,n){
 }
 for(const m of S.maps)for(const n in m){
   const a=m[n]
-  assignCopperVein(a)
   if(a.k==='fire'&&Number.isFinite(a.cookUntil))trackCooking(a,m,+n)
   if(a.regen==='tree'){
     S.treeReturns.push({isle:S.maps.indexOf(m),from:+n,at:a.at})
@@ -2028,6 +2061,10 @@ if(!S.denseResources){
   if(hasPlayer)S.maps.forEach((m,j)=>increaseResourceDensity(m,j,S.fog[j],j===S.isle?S.p:null))
   S.denseResources=true
 }
+if(!S.mineralClusters){
+  if(hasPlayer)S.maps.forEach(clusterMinerals)
+  S.mineralClusters=true
+}
 const sight=5,visible=new Set()
 const memory=()=>S.fog[S.isle]??={}
 function clearRay(dx,dy){
@@ -2308,17 +2345,20 @@ function respawnResource(job,kind){
   const m=S.maps[job.isle],active=job.isle===S.isle
   // Sample explored, vacant ground on the original island.
   const seen=S.fog[job.isle]||{}
-  let n=null,count=0
+  const mineral=kind==='boulder'?minerals.find(entry=>Math.random()<entry.chance):null
+  let n=null,count=0,nearby=null,nearCount=0
   for(const key in seen){
     const p=+key,a=m[p]
     if(!a||a.k||a.s||a.regen||p===job.from||p===home)continue
     if(active&&(p===S.p||p===target||p===gathering?.n||path.includes(p)))continue
     if(Math.random()*++count<1)n=p
+    if(mineral&&nearMineral(m,p,mineral)&&Math.random()*++nearCount<1)nearby=p
   }
   if(n===null)return false
+  if(nearby!==null)n=nearby
   const a=m[n]
   a.k=kind
-  assignCopperVein(a)
+  if(mineral)a[mineral.field]=true
   if(kind==='tree')a.fruitless=Math.random()<.5
   if(kind==='bare'&&job.fruit){
     a.regen='bush';a.at=S.t+35
