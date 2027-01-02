@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798904726377"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798904995307"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1496,12 +1496,12 @@ function cookingStats(before,after){
   return '<table class="cookStats"><thead><tr><th>효과</th><th>굽기 전</th><th>굽기 후</th><th>변화</th></tr></thead><tbody>'+rows+'</tbody></table>'
 }
 function openSmelter(n){
-  openBag('copper',n)
+  openBag(null,n)
   $('bagTitle').textContent='제련소'
 }
 function startSmelting(){
   const n=cookingTile,site=map()[n]
-  if(!modal.open||site?.k!=='smelter'||dist(S.p,n)!==1||cooking.has(site)||S.r[8]<1||S.r[1]<1)return
+  if(!modal.open||selected!=='copper'||site?.k!=='smelter'||dist(S.p,n)!==1||cooking.has(site)||S.r[8]<1||S.r[1]<1)return
   S.r[8]--
   S.r[1]--
   site.cookItem='ore'
@@ -1517,7 +1517,8 @@ function drawBag(){
  const smelting=cookingMode&&map()[cookingTile]?.k==='smelter'
  const keys=Object.keys(items).filter(k=>quantity(k)>0&&(!smelting||k!=='copperBar'))
  const usable=smelting?keys.filter(k=>k==='copper'):cookingMode?keys.filter(canCook):keys
- if(!usable.includes(selected))selected=usable[0]
+ if(!usable.includes(selected))selected=smelting?null:usable[0]
+ $('detail').hidden=smelting&&!selected&&!cooking.has(map()[cookingTile])
  $('summary').textContent='식량 합계 '+S.r[3]+'개'
  updateBagMeters()
  $('slots').innerHTML=keys.map(k=>'<button data-id="'+k+'" aria-label="'+items[k][0]+'" title="'+items[k][0]+'" '+(cookingMode&&!canCook(k)?'disabled ':'')+'class="'+(k===selected?'chosen':'')+'">'+ico(items[k][3],52)+'<b>'+quantity(k)+'</b></button>').join('')+'<div></div>'.repeat(Math.max(0,12-keys.length))
@@ -1528,7 +1529,11 @@ function drawBag(){
      $('detail').textContent=site.cookUntil>S.t?'구리를 제련하고 있어요.':'제련소 위의 획득 버튼을 누르세요.'
      return
    }
-   $('detail').innerHTML='<h2>제련 재료</h2><div class="ingredients">'+
+   if(!selected){
+     $('detail').replaceChildren()
+     return
+   }
+   $('detail').innerHTML=ico('copperBar',80)+'<h2>구리바 × 1</h2><div class="ingredients">'+
      '<span>'+ico(8,28)+'구리 '+S.r[8]+'/1</span><span>'+ico(1,28)+'목재 '+S.r[1]+'/1</span></div>'+
      '<button class="ready" onclick="startSmelting()" '+(S.r[8]<1||S.r[1]<1?'disabled':'')+'>제련 · 30초</button>'
    return
