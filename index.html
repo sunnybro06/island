@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798872682387"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798873683139"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -703,6 +703,15 @@ if(k===1){
     box(x+1,t+2,.7,.7,'#fff2bd')
   }
 }
+if(k==='copperBoulder'){
+  art('boulder')
+  for(const [x,y,r] of [[5,7,1.9],[10,5,1.5],[11,11,2.5],[15,9,1.6],[7,13,1.3]]){
+    poly('#482e25',x-r,y,x-.4*r,y-r,x+r,y-.5*r,x+.8*r,y+r,x-.6*r,y+r)
+    poly('#c96736',x-r*.75,y,x-.35*r,y-.8*r,x+r*.75,y-.45*r,x+.6*r,y+.7*r,x-.45*r,y+.7*r)
+    poly('#ffae62',x-r*.65,y,x-.35*r,y-.8*r,x+r*.65,y-.45*r,x,y+.15*r)
+    box(x-.5,y-.7,.85,.65,'#ffe19d')
+  }
+}
 if(k===2||k==='rock'||k==='boulder'){
   function stone(x,t,z){
     pen.save();pen.translate(x,t);pen.scale(z,z)
@@ -1086,6 +1095,10 @@ function seedLeafBushes(m,level,seen={}){
     if(seed/2147483647<.035)a.k='bare'
   }
 }
+const copperVeinChance=.15
+function assignCopperVein(tile){
+  if(tile.k==='boulder'&&tile.copperVein===undefined)tile.copperVein=Math.random()<copperVeinChance
+}
 function increaseResourceDensity(m,level,seen={},player=null){
   let seed=21473+level*439
   for(const key in m){
@@ -1096,6 +1109,7 @@ function increaseResourceDensity(m,level,seen={},player=null){
     if(roll>=.18)continue
     tile.k=roll<.036?'tree':roll<.054?'boulder':roll<.108?'rock':roll<.153?'bush':'bare'
     if(tile.k==='tree')tile.fruitless=Math.random()<.5
+    assignCopperVein(tile)
   }
 }
 function world(level){
@@ -1124,7 +1138,10 @@ function world(level){
   addClusters(m,level)
   seedLeafBushes(m,level)
   m[home-2*COLS].k='bare'
-  for(const tile of Object.values(m))if(tile.k==='tree')tile.fruitless=Math.random()<.5
+  for(const tile of Object.values(m)){
+    if(tile.k==='tree')tile.fruitless=Math.random()<.5
+    assignCopperVein(tile)
+  }
   m[home-1-2*COLS].fruitless=false
   m[home+3-COLS].fruitless=true
   increaseResourceDensity(m,level)
@@ -1281,6 +1298,7 @@ function trackCooking(fire,m,n){
 }
 for(const m of S.maps)for(const n in m){
   const a=m[n]
+  assignCopperVein(a)
   if(a.k==='fire'&&Number.isFinite(a.cookUntil))trackCooking(a,m,+n)
   if(a.regen==='tree'){
     S.treeReturns.push({isle:S.maps.indexOf(m),from:+n,at:a.at})
@@ -2226,9 +2244,13 @@ function finishGather(){
   }
   const coconut=k==='tree'&&!a.fruitless
   if(coconut)gainFood('coconut',2)
-  const copper=k==='boulder'&&has('pick')&&Math.random()<copperChance
-  if(copper)S.r[8]++
-  showGain(n,(k==='bush'?'섬 열매':resources[i])+' +'+gain,coconut?'코코넛 +2':'',copper?'구리 +1':'')
+  let copper=0
+  if(k==='boulder'&&has('pick')){
+    copper=a.copperVein?2:Number(Math.random()<copperChance)
+    S.r[8]+=copper
+    delete a.copperVein
+  }
+  showGain(n,(k==='bush'?'섬 열매':resources[i])+' +'+gain,coconut?'코코넛 +2':'',copper?'구리 +'+copper:'')
   a.k=k==='bush'?'bare':null
   if(hover===n){
     if(k==='bush')$('tip').textContent=labels.bare+' · '+duration.bare+'초'
@@ -2266,6 +2288,7 @@ function respawnResource(job,kind){
   if(n===null)return false
   const a=m[n]
   a.k=kind
+  assignCopperVein(a)
   if(kind==='tree')a.fruitless=Math.random()<.5
   if(kind==='bare'&&job.fruit){
     a.regen='bush';a.at=S.t+35
@@ -2618,7 +2641,8 @@ function drawResource(n,k){
   if(k==='loom'&&gathering?.n===n&&gathering.action==='weave')sway=gathering.time/workInterval.weave
   const span=s*(k==='tree'?1.26:k==='rope'?.66:labels[k]?.92:1.08)
   if(['wreck','rope','rock','boulder'].includes(k)){
-    ctx.drawImage(resourceCanvas(k),x+(s-span)/2,y+s*.94-span,span,span)
+    const spriteKey=k==='boulder'&&m[n].copperVein?'copperBoulder':k
+    ctx.drawImage(resourceCanvas(spriteKey),x+(s-span)/2,y+s*.94-span,span,span)
   }else if(!buildTimes[k]||visible.has(n)){
     sprite(k,x+s*.5,y+s*.94,span,sway,k==='tree'&&m[n].fruitless)
   }
@@ -2687,7 +2711,7 @@ if(place&&hover in memory()&&m[hover])sprite(place,sx(hover)+s*.5,sy(hover)+s,s)
 fogMask(view,()=>{for(const n of edgePalms)drawResource(n,'tree')})
 workBar();drawGains()
 }
-function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 재료 굽기와 끓이기':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
+function pointer(e){let x=Math.floor((e.offsetX-ox)/size),y=Math.floor((e.offsetY-oy)/size);hover=x>=0&&x<COLS?id(x,y):null;let a=map()[hover],k=visible.has(hover)&&a?.k,tip=$('tip');tip.hidden=!k;if(k){tip.textContent=k==='boulder'&&a.copperVein?'구리가 박힌 큰 바위 · '+(has('pick')?duration.boulder+'초':'곡괭이 필요'):k==='boulder'&&!has('pick')?'큰 바위 · 곡괭이 필요':k==='fire'?'모닥불 · 재료 굽기와 끓이기':duration[k]?labels[k]+' · '+duration[k]+'초':labels[k]||recipes[k][0]+' · Shift 클릭 이전';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,e.offsetX+16))+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}}
 sea.oncontextmenu=e=>e.preventDefault()
 sea.onpointerdown=e=>{
   if(e.button!==0&&e.button!==2)return
