@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798874780297"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798875076701"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1654,7 +1654,7 @@ function recordStep(){
 }
 function recipeCard(k,inWorkshop=false){
  const building=!!buildTimes[k]
- const [name,desc,c,pre]=recipes[k],done=k==='bench'?localBench():has(k),repeat=building&&jobs.concat('hut','fire').includes(k)
+ const [name,desc,c,pre]=recipes[k],done=k==='bench'?localBench():has(k),repeat=building&&jobs.concat('hut','fire','loom').includes(k)
  if((!building&&done)||(!has(pre)&&!done))return ''
  const materials=c.map((v,j)=>v?'<span class="'+(S.r[j]>=v?'good':'need')+'">'+ico(j,20)+resources[j]+' <b>'+S.r[j]+'/'+v+'</b></span>':'').join('')
  return '<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(building?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" '+(inWorkshop&&!can(c)?'disabled ':'')+'onclick="make(&quot;'+k+'&quot;)">'+(building?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
