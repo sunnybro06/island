@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798877482449"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798877729997"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1080,9 +1080,15 @@ const home=id(15,52),blocked=k=>k==='tree'||k==='boulder'
 const duration={rope:3,wreck:5,tree:9,boulder:12,rock:6,bare:4,bush:4,fish:7}
 // Only seed untouched tiles, once per island, including pre-update saves.
 const starterRopes=[home+1-COLS,home-3+COLS]
+function nearBuilding(m,n){
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    if((dx||dy)&&buildTimes[m[n+dx+dy*COLS]?.k])return true
+  }
+  return false
+}
 function addRopes(m,level,player){
   if(level!==0)return
-  for(const n of starterRopes)if(n!==player&&m[n]&&!m[n].k&&!m[n].regen)m[n].k='rope'
+  for(const n of starterRopes)if(n!==player&&m[n]&&!m[n].k&&!m[n].regen&&!nearBuilding(m,n))m[n].k='rope'
 }
 // Seed compact patches once. Leave starter resources and previously seen tiles alone.
 function addClusters(m,level,seen={}){
@@ -1097,7 +1103,7 @@ function addClusters(m,level,seen={}){
     const radius=k==='tree'?3:2
     for(let u=-radius;u<=radius;u++)for(let v=-radius;v<=radius;v++){
       const p=id(x+u,y+v),tile=m[p]
-      if(!tile||tile.s||tile.k||tile.regen||p in seen||dist(home,p)<7)continue
+      if(!tile||tile.s||tile.k||tile.regen||p in seen||dist(home,p)<7||nearBuilding(m,p))continue
       const r=Math.hypot(u,v)
       if(r<=radius&&random()<(r<1.6?.92:.54))tile.k=k
     }
@@ -1108,7 +1114,7 @@ function seedLeafBushes(m,level,seen={}){
   for(const key in m){
     const a=m[key]
     seed=seed*16807%2147483647
-    if(a.s||a.k||a.regen||key in seen||dist(+key,home)<=4)continue
+    if(a.s||a.k||a.regen||key in seen||dist(+key,home)<=4||nearBuilding(m,+key))continue
     if(seed/2147483647<.035)a.k='bare'
   }
 }
@@ -1156,7 +1162,7 @@ function increaseResourceDensity(m,level,seen={},player=null){
   for(const key in m){
     const n=Number(key),tile=m[n]
     seed=seed*16807%2147483647
-    if(tile.s||tile.k||tile.regen||n===player||n in seen||dist(n,home)<=5)continue
+    if(tile.s||tile.k||tile.regen||n===player||n in seen||dist(n,home)<=5||nearBuilding(m,n))continue
     const roll=seed/2147483647
     if(roll>=.18)continue
     tile.k=roll<.036?'tree':roll<.054?'boulder':roll<.108?'rock':roll<.153?'bush':'bare'
@@ -2266,15 +2272,8 @@ function finishGather(){
       memory()[from]=null
     }
     if(a.regen){
-      const m=map()
       regrowth.delete(a)
-      for(const key in m){
-        const alt=m[key]
-        if(alt===a||alt.k||alt.regen||alt.s!==a.s)continue
-        alt.regen=a.regen;alt.at=a.at
-        regrowth.set(alt,{m,n:Number(key)})
-        break
-      }
+      S.bushReturns.push({isle:S.isle,from:n,at:a.at,fruit:true})
       delete a.regen;delete a.at
     }
     a.k=building;collectSound(k,true)
@@ -2349,7 +2348,7 @@ function respawnResource(job,kind){
   let n=null,count=0,nearby=null,nearCount=0
   for(const key in seen){
     const p=+key,a=m[p]
-    if(!a||a.k||a.s||a.regen||p===job.from||p===home)continue
+    if(!a||a.k||a.s||a.regen||p===job.from||p===home||nearBuilding(m,p))continue
     if(active&&(p===S.p||p===target||p===gathering?.n||path.includes(p)))continue
     if(Math.random()*++count<1)n=p
     if(mineral&&nearMineral(m,p,mineral)&&Math.random()*++nearCount<1)nearby=p
@@ -2428,6 +2427,7 @@ processReturns(S.stoneReturns)
 for(const [a,{m,n}] of regrowth){
   if(S.t<a.at)continue
   if(m===map()&&n===gathering?.n)continue
+  if(nearBuilding(m,n))continue
   if(a.regen==='bush'&&a.k==='bare')a.k='bush'
   else continue
   regrowth.delete(a)
