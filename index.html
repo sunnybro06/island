@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798896501414"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798896771793"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -2540,13 +2540,12 @@ function fogMask(view,drawCanopies){
   ctx.restore()
 }
 // Cache shoreline distances in world coordinates so panning does not reset waves.
-const waterCache=new WeakMap(),surf=document.createElement('canvas')
+const waterCache=new WeakMap()
 const waterSize=mobileScreen.matches?8:16
-surf.width=surf.height=waterSize
-const waterPen=surf.getContext('2d'),pixels=waterPen.createImageData(waterSize,waterSize)
 function drawOcean(m,t,view){
   if(!waterCache.has(m))waterCache.set(m,new Map())
   const cache=waterCache.get(m)
+  const waveFrame=Math.floor(t*15)
   for(const n of view){
     if(m[n])continue
     if(!cache.has(n)){
@@ -2562,11 +2561,19 @@ function drawOcean(m,t,view){
         const x=X(n)*16+i*16/waterSize,y=Y(n)*16+j*16/waterSize
         samples.push([d,Math.exp(-d*.85),x*.29+y*1.21+Math.sin(x*.15+y*.44),x*.11-y*.87,Math.sin(x*.74+y*.27)])
       }
-      cache.set(n,samples)
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=waterSize
+      const context=canvas.getContext('2d')
+      cache.set(n,{samples,canvas,context,pixels:context.createImageData(waterSize,waterSize),frame:-1})
     }
-    const p=pixels.data
+    const tile=cache.get(n)
+    if(tile.frame===waveFrame){
+      ctx.drawImage(tile.canvas,sx(n),sy(n),size,size)
+      continue
+    }
+    const p=tile.pixels.data
     let i=0
-    for(const sample of cache.get(n)){
+    for(const sample of tile.samples){
       const d=sample[0],h=sample[1],a=sample[2],b=sample[3],r=sample[4]
       const wave=Math.sin(a+t*1.36)+Math.sin(b+t*.91)
       const edge=d+.023*wave-.06*Math.sin(t*1.65+b*.12)
@@ -2577,8 +2584,9 @@ function drawOcean(m,t,view){
       p[i++]=(136+60*h+shine)*(1-foam)+244*foam
       p[i++]=255
     }
-    waterPen.putImageData(pixels,0,0)
-    ctx.drawImage(surf,sx(n),sy(n),size,size)
+    tile.context.putImageData(tile.pixels,0,0)
+    tile.frame=waveFrame
+    ctx.drawImage(tile.canvas,sx(n),sy(n),size,size)
   }
 }
 const gains=[]
@@ -3045,7 +3053,7 @@ function frame(ms){
    return
  }
  const dt=Math.min(.25,(ms-last)/1000)
- if(ms-last>(mobileScreen.matches?30:14)){
+ if(!mobileScreen.matches||ms-last>30){
    if(opening!==null){
      if(!document.hidden&&last)opening+=falling?-dt*1.6:dt
      if(falling&&opening<=0){
