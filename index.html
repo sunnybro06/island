@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798904239471"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798904726377"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -282,7 +282,7 @@ M210 24q-21-20-32 3l10-6 2 2 4-3 7 2zM209 24q-26-2-27 20l9-10 3 1 6-8zM210 23q4-
 </dialog>
 <script>
 const $=id=>document.getElementById(id), sea=$('sea'),ctx=sea.getContext('2d'),modal=$('modal')
-const resources=['나무 파편','목재','돌','식량','물','주화','끈','잎','구리','구리 막대'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v6'
+const resources=['나무 파편','목재','돌','식량','물','주화','끈','잎','구리','구리바'], names=['파도섬','산호섬','안개섬','노을섬','별빛섬'], key='castaway_v6'
 let pen=ctx
 function box(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
 function poly(c,...a){pen.fillStyle=c;pen.beginPath();for(let i=0;i<a.length;i+=2)pen.lineTo(a[i],a[i+1]);pen.closePath();pen.fill()}
@@ -733,11 +733,15 @@ if(k===1){
   }
 }
 if(k==='copperBar'){
-  poly('#522f25',1,12,6,5,16,3,19,8,18,13,6,17,1,15)
-  poly('#bf5c32',2,12,6,6,16,4,18,8,6,13)
-  poly('#ffb268',3,11,7,6,15,5,17,8,6,12)
-  poly('#91442b',6,13,18,8,17,12,6,16)
-  segment(6,11,14,7,.8,'#ffe49e')
+  poly('#512a21',1,11,5,5,15,2,19,7,19,13,6,18,1,15)
+  poly('#e98a53',2,11,6,5.5,15,3,18,7,6,12)
+  poly('#ffb77e',4,10,7,6,14,4,16,7,7,10)
+  poly('#b74e29',6,12,18,7,18,12,6,17)
+  poly('#823521',2,11,6,12,6,17,2,14)
+  segment(6,12,18,7,1,'#ffcb91')
+  segment(7,16,17,12,.8,'#82391f')
+  segment(6,6,14,3.5,.8,'#ffe1b7')
+  box(7,7,2,1,'#ffebcb')
 }
 if(k==='smelter'){
   box(2,7,16,12,'#3d3432')
@@ -1308,7 +1312,7 @@ const foods={
  crop:['곡물','한 줌 쥐었더니 손가락 사이로 다 빠져나간다.',[0,22,0],'crop']
 }
 const materials={
- copperBar:['구리 막대','묵직하고 반듯하다. 손바닥에 붉은빛이 비친다.',null,9],
+ copperBar:['구리바','묵직하고 반듯하다. 손바닥에 붉은빛이 비친다.',null,9],
  copper:['구리','돌 사이에서 붉은빛이 반짝인다. 닦으면 더 빛날 것 같다.',null,8],
  leaf:['잎','손끝으로 비비니 풋풋한 풀 냄새가 난다.',null,7],
  rope:['끈','분명 잘 감아 뒀는데 또 꼬였다.',null,6],
@@ -1497,8 +1501,8 @@ function openSmelter(n){
 }
 function startSmelting(){
   const n=cookingTile,site=map()[n]
-  if(!modal.open||site?.k!=='smelter'||dist(S.p,n)!==1||cooking.has(site)||S.r[8]<2||S.r[1]<1)return
-  S.r[8]-=2
+  if(!modal.open||site?.k!=='smelter'||dist(S.p,n)!==1||cooking.has(site)||S.r[8]<1||S.r[1]<1)return
+  S.r[8]--
   S.r[1]--
   site.cookItem='ore'
   site.cookUntil=S.t+cookSeconds.ore
@@ -1509,9 +1513,9 @@ function startSmelting(){
 }
 function drawBag(){
  bagState=Object.keys(items).map(quantity).join(',')
- const keys=Object.keys(items).filter(k=>quantity(k)>0)
  const cookingMode=cookingTile!==null
  const smelting=cookingMode&&map()[cookingTile]?.k==='smelter'
+ const keys=Object.keys(items).filter(k=>quantity(k)>0&&(!smelting||k!=='copperBar'))
  const usable=smelting?keys.filter(k=>k==='copper'):cookingMode?keys.filter(canCook):keys
  if(!usable.includes(selected))selected=usable[0]
  $('summary').textContent='식량 합계 '+S.r[3]+'개'
@@ -1524,7 +1528,9 @@ function drawBag(){
      $('detail').textContent=site.cookUntil>S.t?'구리를 제련하고 있어요.':'제련소 위의 획득 버튼을 누르세요.'
      return
    }
-   $('detail').innerHTML=ico('copperBar',80)+'<h2>구리 막대 × 1</h2><p>구리 '+S.r[8]+'/2 · 목재 '+S.r[1]+'/1</p><button class="ready" onclick="startSmelting()" '+(S.r[8]<2||S.r[1]<1?'disabled':'')+'>제련 · 30초</button>'
+   $('detail').innerHTML='<h2>제련 재료</h2><div class="ingredients">'+
+     '<span>'+ico(8,28)+'구리 '+S.r[8]+'/1</span><span>'+ico(1,28)+'목재 '+S.r[1]+'/1</span></div>'+
+     '<button class="ready" onclick="startSmelting()" '+(S.r[8]<1||S.r[1]<1?'disabled':'')+'>제련 · 30초</button>'
    return
  }
  if(cookingMode){
