@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798875396339"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798875932770"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -1655,10 +1655,12 @@ function walkLimit(){
 function stepLimit(){
   return running?2:walkLimit()
 }
-function recordStep(){
+function recordStep(amount=1){
   const counter=running?'runSteps':'steps'
-  if(++S[counter]>=stepLimit()){
-    S[counter]=0
+  const limit=stepLimit()
+  S[counter]+=amount
+  if(S[counter]>=limit){
+    S[counter]-=limit
     S.v[1]=Math.max(0,S.v[1]-1)
     S.v[2]=Math.max(0,S.v[2]-2)
   }
@@ -2250,6 +2252,7 @@ function finishGather(){
     cancel();save();return
   }
   if(k==='fish'){
+    recordStep()
     if(!(caught??(Math.random()<catchChance))){
       if(!reducedMotion.matches)waterPose={action:'fish',missed:true,time:0,total:1.1}
       say('이번에는 물고기를 놓쳤어요.')
@@ -2257,7 +2260,6 @@ function finishGather(){
     else{
       collectSound(k,true)
       gainFood('raw',1)
-      recordStep()
       showGain(n,'안 익힌 물고기 +1')
     }
     render()
@@ -2265,7 +2267,7 @@ function finishGather(){
     return
   }
   if(a.k!==k||dist(S.p,n)!==1)return
-  recordStep()
+  recordStep(k==='tree'||k==='boulder'?2:1)
   const i={wreck:0,tree:1,rock:2,boulder:2,bush:3,rope:6,bare:7}[k]
   const gain={wreck:1,rope:1,bush:1,rock:1,tree:2,boulder:3,bare:1}[k]
   collectSound(k,true)
