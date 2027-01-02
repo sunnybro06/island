@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798873994256"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798874780297"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -181,11 +181,28 @@ aside{min-width:0;overflow-wrap:anywhere}
 #resetHint{font-size:13px;line-height:1.5;color:#783123;margin:10px 0}
 @media(max-width:760px){#settingsButton{width:36px;height:36px}#clockGroup{gap:6px}}
 @media(max-width:380px){header .row{gap:4px}#logo{width:26px;height:26px;margin-right:2px}header strong{font-size:17px}#clock{padding:5px 7px}#sun{display:none}}
-#workshop{width:min(460px,95vw);max-height:90dvh;overflow:auto;padding:14px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:8px;--dim:#685034;--gold:#843927}
+#workshop{width:min(680px,95vw);max-height:90dvh;overflow:auto;padding:14px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:8px;--dim:#685034;--gold:#843927}
 #workshop button{background:#285550;color:#ffefc9;border:1px solid #153934}
 #workshop button:disabled{opacity:.52}
 #workshop img{image-rendering:pixelated}
-#benchList{display:grid;gap:8px;margin-top:12px}
+#benchList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#benchList .recipe{display:flex;flex-direction:column;min-width:0;margin:0}
+#benchList .recipe>.row{flex-wrap:nowrap;gap:8px}
+#benchList .ingredients{margin-top:auto;padding-top:9px}
+#benchList .recipe>.row:has(+.ingredients){margin-bottom:10px}
+#benchList .recipe button{min-height:38px;white-space:nowrap}
+@media(max-width:560px){
+  #workshop{padding:9px}
+  #benchList{gap:6px}
+  #benchList .recipe{padding:8px}
+  #benchList .recipe>.row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px}
+  #benchList .icon img{width:32px;height:32px}
+  #benchList .recipeText>b{font-size:14px}
+  #benchList .recipeText small{font-size:11px;word-break:keep-all;overflow-wrap:anywhere}
+  #benchList .recipe>.row>:last-child{grid-column:1/-1;text-align:center}
+  #benchList .ingredients{gap:4px 6px}
+  #benchList .ingredients img{width:16px;height:16px}
+}
 #workshop::backdrop,#batch::backdrop{background:#03121888}
 #batch{width:min(340px,92vw);padding:20px;background:var(--paper);color:var(--ink);border:5px double #855832;border-radius:8px}
 #batch button{background:#285550;color:#ffefc9;min-height:42px}
@@ -1643,7 +1660,11 @@ function recipeCard(k,inWorkshop=false){
  return '<div class="recipe"><div class="row"><span class="icon">'+ico(k,44)+'</span><div class="recipeText"><b>'+name+(done&&repeat?' ×'+count(k):'')+'</b><small>'+desc+(building?' · '+buildTimes[k]+'초':'')+'</small></div>'+(done&&!repeat?'<small class="good">✓ 완료</small>':'<button class="'+(can(c)?'ready':'short')+'" '+(inWorkshop&&!can(c)?'disabled ':'')+'onclick="make(&quot;'+k+'&quot;)">'+(building?'배치':'제작')+'</button>')+'</div>'+(done&&!repeat?'':'<div class="ingredients">'+materials+'</div>')+'</div>'
 }
 function drawWorkshop(){
- $('benchList').innerHTML=Object.keys(recipes).filter(k=>k!=='bench'&&(buildTimes[k]||recipes[k][3]==='bench')).map(k=>recipeCard(k,true)).join('')
+ const firstRow=['loom','fire']
+ const order=[...firstRow,'bucket','rod','pick','leafShoes']
+ const available=Object.keys(recipes).filter(k=>k!=='bench'&&(buildTimes[k]||recipes[k][3]==='bench'))
+ const keys=[...order,...available.filter(k=>!order.includes(k))]
+ $('benchList').innerHTML=keys.map(k=>recipeCard(k,true)).join('')
 }
 function render(){
 if($('batch').open)updateBatch()
