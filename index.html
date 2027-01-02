@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-build="1798904995307"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
+<!doctype html><html lang="ko" data-build="1798905205355"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>표류일지 | 무인도 생존 타이쿤 웹 게임</title>
 <meta name="description" content="표류일지에서 파도섬을 탐험하고 나무 파편으로 돌 도끼를 만드세요. 낚시와 채집으로 살아남고 주민을 모아 섬을 키우는 2D 생존 타이쿤 게임입니다. PC와 모바일 브라우저에서 플레이할 수 있습니다.">
 <link rel="canonical" href="https://sunnybro06.github.io/island/">
 <style>
@@ -732,16 +732,19 @@ if(k===1){
     box(x+1,t+2,.7,.7,'#fff2bd')
   }
 }
-if(k==='copperBar'){
-  poly('#512a21',1,11,5,5,15,2,19,7,19,13,6,18,1,15)
-  poly('#e98a53',2,11,6,5.5,15,3,18,7,6,12)
-  poly('#ffb77e',4,10,7,6,14,4,16,7,7,10)
-  poly('#b74e29',6,12,18,7,18,12,6,17)
-  poly('#823521',2,11,6,12,6,17,2,14)
-  segment(6,12,18,7,1,'#ffcb91')
-  segment(7,16,17,12,.8,'#82391f')
-  segment(6,6,14,3.5,.8,'#ffe1b7')
-  box(7,7,2,1,'#ffebcb')
+if(k===9||k==='copperBar'){
+  poly('#512a21',1,14,3,10,12,2,17,3.5,19.5,7.5,9,19,1,15)
+  poly('#b74e29',8,12.5,16.8,4.5,18.6,7.5,9,18)
+  poly('#e98a53',9,12.5,17,5,18,7.5,10,16)
+  poly('#823521',2,14.5,3.6,10.8,8,13,8.5,18)
+  poly('#bf5c32',2.5,14,3.8,11.5,7.5,13.4,7.9,17)
+  poly('#ffb77e',3.6,10.3,12.3,2.9,16.5,4.2,8,12.5)
+  poly('#e98a53',4.5,10.2,12.5,3.6,15.4,4.5,8,11.6)
+  segment(8,12.5,16.5,4.2,.7,'#ffe1b7')
+  segment(3.6,10.3,8,12.5,.6,'#ffcb91')
+  segment(8,13,8.7,17.7,.7,'#62301e')
+  segment(10,8,12,6,.7,'#ffcb91')
+  box(12,4,1,1,'#ffebcb')
 }
 if(k==='smelter'){
   box(2,7,16,12,'#3d3432')
